@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="zh-CN" data-bs-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3D感知投稿雷达 · 期刊与顶会 24/7 实时监控看板</title>
+  <!-- Official Tabler Admin Dashboard Template (MIT Open-Source via jsDelivr CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta21/dist/css/tabler.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.24.0/dist/tabler-icons.min.css" />
+  <style>
+    :root {
+      --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .venue-title { font-weight: 600; color: inherit; text-decoration: none; }
+    .venue-title:hover { color: var(--tblr-primary); text-decoration: underline; }
+    .mono-num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .signal-chip {
+      display: inline-block; max-width: 260px; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px;
+      background: rgba(32, 107, 196, 0.08); color: var(--tblr-primary);
+    }
+    [data-bs-theme="dark"] .signal-chip { background: rgba(66, 153, 225, 0.16); color: #90cdf4; }
+    .star-btn { cursor: pointer; border: none; background: transparent; padding: 2px 4px; font-size: 1.05rem; line-height: 1; }
+    .star-btn.active { color: #f59f00; }
+    .star-btn:not(.active) { color: #adb5bd; }
+    .status-select { min-width: 122px; font-size: 0.8rem; padding: 0.22rem 1.7rem 0.22rem 0.5rem; }
+    .filter-pill { cursor: pointer; user-select: none; }
+    .countdown-urgent { color: #d63939; font-weight: 700; }
+    .countdown-soon { color: #f76707; font-weight: 600; }
+    .countdown-ok { color: #2fb344; font-weight: 600; }
+    .spin-icon { animation: spin 0.9s linear infinite; display: inline-block; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .table-sticky th { position: sticky; top: 0; z-index: 2; background: var(--tblr-bg-surface-tertiary); }
+    #toastBox { position: fixed; right: 16px; bottom: 16px; z-index: 1090; max-width: 380px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Top Navbar -->
+    <header class="navbar navbar-expand-md d-print-none sticky-top">
+      <div class="container-xl">
+        <a class="navbar-brand navbar-brand-autodark d-flex align-items-center gap-2" href="#">
+          <span class="avatar avatar-sm bg-primary text-white"><i class="ti ti-radar-2"></i></span>
+          <div>
+            <div class="fw-bold lh-1 d-flex align-items-center gap-2">
+              <span>3D感知投稿雷达</span>
+              <span id="modeBadge" class="badge bg-azure-lt" style="font-size: 0.68rem;">检测模式中...</span>
+            </div>
+            <div class="text-secondary small fw-normal" style="font-size: 0.72rem;">期刊与顶会 24/7 自动监控 · 2026.12 投递作战室</div>
+          </div>
+        </a>
+
+        <div class="navbar-nav flex-row order-md-last align-items-center gap-2 flex-wrap">
+          <button id="btnRefresh" class="btn btn-primary btn-sm" onclick="triggerRefresh()">
+            <i id="refreshIcon" class="ti ti-refresh me-1"></i>
+            <span id="refreshText">立即实时刷新</span>
+          </button>
+          <a id="btnActions" class="btn btn-outline-azure btn-sm d-none" href="#" target="_blank" title="前往 GitHub Actions 一键触发全网官网巡检">
+            <i class="ti ti-brand-github me-1"></i>云端巡检
+          </a>
+          <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
+            <i class="ti ti-plus me-1"></i>新增目标
+          </button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="exportCsvClient()">
+            <i class="ti ti-file-spreadsheet me-1"></i>导出 CSV
+          </button>
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" title="跨设备备份/恢复个人状态与笔记">
+              <i class="ti ti-cloud-upload me-1"></i>同步备份
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item" href="#" onclick="exportUserBackup(); return false;"><i class="ti ti-download me-2"></i>导出个人状态 JSON</a>
+              <a class="dropdown-item" href="#" onclick="document.getElementById('importFile').click(); return false;"><i class="ti ti-upload me-2"></i>导入个人状态 JSON</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="#" onclick="resetLocalOverrides(); return false;"><i class="ti ti-restore me-2"></i>重置浏览器本地修改</a>
+            </div>
+            <input type="file" id="importFile" accept=".json" class="d-none" onchange="importUserBackup(this)" />
+          </div>
+          <button id="btnTheme" class="btn btn-icon btn-sm btn-ghost-secondary" onclick="toggleTheme()" title="切换深浅色主题">
+            <i id="themeIcon" class="ti ti-moon"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-wrapper">
+      <div class="page-body mt-3">
+        <div class="container-xl">
+
+          <!-- 4 Top KPI Cards -->
+          <div class="row row-deck row-cards mb-3">
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">2026.12 投递 → 2027 春节</div>
+                    <span class="ms-auto badge bg-orange-lt">2027-02-06 除夕</span>
+                  </div>
+                  <div class="h1 mb-1 mt-1 mono-num" id="kpiCny">-- 天</div>
+                  <div class="text-secondary small">12月投出快审刊，过年期间自动推进审稿，年后收一审意见</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">12月立即可投 · 西电1类期刊</div>
+                    <span class="ms-auto badge bg-green-lt">西电〔2025〕1号</span>
+                  </div>
+                  <div class="h1 mb-1 mt-1 mono-num" id="kpiQ1Count">-- 本</div>
+                  <div class="text-secondary small">白纸黑字锁1类：T-ITS / TCSVT / T-IM / TMM / PR</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">最近截稿会议倒计时</div>
+                    <span class="ms-auto badge bg-red-lt" id="kpiNextConfName">--</span>
+                  </div>
+                  <div class="h1 mb-1 mt-1 mono-num text-danger" id="kpiNextConfDdl">--</div>
+                  <div class="text-secondary small" id="kpiNextConfSub">同步 ccfddl 与官网日期</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">24/7 云端巡检状态</div>
+                    <span class="ms-auto status-dot status-dot-animated status-green" id="kpiLiveDot"></span>
+                  </div>
+                  <div class="h1 mb-1 mt-1 mono-num" id="kpiOnline">-- / --</div>
+                  <div class="text-secondary small mono-num" id="kpiLastSync">上次巡检：加载中...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Strategic Dec 2026 Action Alert -->
+          <div class="alert alert-info bg-surface shadow-sm mb-3" role="alert">
+            <div class="d-flex align-items-start gap-3">
+              <i class="ti ti-bulb text-primary fs-2 mt-1"></i>
+              <div class="w-100">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <h4 class="alert-title mb-1">西电〔2025〕1号官方口径 · 2026年12月投递黄金策略</h4>
+                  <span class="badge bg-azure-lt">附件2第3条：同刊就高认定 · 严禁一稿多投</span>
+                </div>
+                <div class="text-secondary small lh-base">
+                  <strong>① 铁饭碗双锁 1 类（推荐表+中科院1区）：</strong><code>IEEE T-ITS</code>（#32，自动驾驶主阵地）、<code>IEEE TCSVT</code>（#23，<strong>2–3.5月极快</strong>，年后最稳收意见）、<code>IEEE TMM</code>（#38）、<code>Pattern Recognition</code>（#60）、<code>IEEE T-GRS</code>（#27）；
+                  <strong>② 西电目录隐藏宝藏 1 类（快审超值！）：</strong><code>IEEE T-IM</code>（<strong>推荐1类表 #31，1.5–2.5月超快</strong>）与 <code>Neurocomputing</code>（<strong>推荐1类表 #58</strong>），即使中科院2区在西电依然稳拿【1类贡献度】；
+                  <strong>③ 谨慎提示：</strong><code>IEEE T-IV</code> 不在71本推荐1类固定表内（仅靠当年中科院1区且受预警降级条款影响），相比 T-ITS/TCSVT/T-IM 风险更高；<code>IEEE ITSC</code>（#84）与 <code>IEEE IV</code>（#392）属〔2023〕1号学术交流 T1/T2，不计入〔2025〕1号1/2类贡献度。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Monitor Card -->
+          <div class="card shadow-sm">
+            <div class="card-header">
+              <ul class="nav nav-tabs card-header-tabs" id="mainTabs">
+                <li class="nav-item">
+                  <a class="nav-link active" href="#" onclick="setTab('all', this); return false;">
+                    <i class="ti ti-layout-grid me-1"></i>全部目标 <span class="badge bg-secondary-lt ms-1" id="cntAll">0</span>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#" onclick="setTab('journal', this); return false;">
+                    <i class="ti ti-book-2 me-1"></i>12月可投期刊 <span class="badge bg-green-lt ms-1" id="cntJournal">0</span>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#" onclick="setTab('conference', this); return false;">
+                    <i class="ti ti-calendar-event me-1"></i>顶会截稿监控 <span class="badge bg-blue-lt ms-1" id="cntConf">0</span>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#" onclick="setTab('starred', this); return false;">
+                    <i class="ti ti-star-filled text-warning me-1"></i>重点关注 / 已投 <span class="badge bg-yellow-lt ms-1" id="cntStar">0</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Filter & Search Toolbar -->
+            <div class="card-body border-bottom py-2">
+              <div class="row g-2 align-items-center">
+                <div class="col-md-8 d-flex flex-wrap gap-1 align-items-center">
+                  <span class="text-secondary small me-1">快速筛选：</span>
+                  <span class="badge filter-pill bg-primary text-white" data-tag="all" onclick="setTag('all', this)">全部</span>
+                  <span class="badge filter-pill bg-secondary-lt" data-tag="xd1" onclick="setTag('xd1', this)">西电 1 类贡献度</span>
+                  <span class="badge filter-pill bg-secondary-lt" data-tag="xdlock" onclick="setTag('xdlock', this)">西电推荐表锁死1类</span>
+                  <span class="badge filter-pill bg-secondary-lt" data-tag="q1" onclick="setTag('q1', this)">中科院 1区 Top</span>
+                  <span class="badge filter-pill bg-secondary-lt" data-tag="fast" onclick="setTag('fast', this)">12月投·年后快审</span>
+                  <span class="badge filter-pill bg-secondary-lt" data-tag="xdt1" onclick="setTag('xdt1', this)">西电交流 T1</span>
+                  <span class="badge filter-pill bg-secondary-lt" data-tag="eu" onclick="setTag('eu', this)">欧洲会议</span>
+                </div>
+                <div class="col-md-4">
+                  <div class="input-icon">
+                    <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="搜索期刊/会议名、ISSN、地点或备注..." oninput="renderTable()" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Responsive Data Table -->
+            <div class="table-responsive">
+              <table class="table table-vcenter card-table table-hover table-sticky mb-0">
+                <thead>
+                  <tr>
+                    <th style="width: 24%;">期刊 / 会议</th>
+                    <th style="width: 17%;">西电官方定级 / 分区</th>
+                    <th style="width: 17%;">截稿倒计时 / 周期</th>
+                    <th style="width: 20%;">实时探测 · OpenAlex / ccfddl</th>
+                    <th style="width: 12%;">我的状态</th>
+                    <th style="width: 10%;" class="text-end">直达操作</th>
+                  </tr>
+                </thead>
+                <tbody id="venueTbody">
+                  <tr><td colspan="6" class="text-center py-5 text-secondary">正在加载实时数据...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card-footer d-flex flex-wrap align-items-center justify-content-between text-secondary small">
+              <div>数据源：GitHub Actions 每 6 小时自动全网官网巡检 + <strong>OpenAlex API</strong>（近2年均引与 h-index）+ <strong>ccfddl</strong> 实时截稿库</div>
+              <div class="mono-num" id="footerModeInfo">双模运行：GitHub Pages 24/7 + 本地服务</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notice -->
+  <div id="toastBox"></div>
+
+  <!-- Detail & Edit Modal -->
+  <div class="modal modal-blur fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title mb-0" id="mTitle">--</h5>
+            <div class="text-secondary small" id="mFullName">--</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="card card-sm bg-body-tertiary">
+                <div class="card-body">
+                  <div class="subheader mb-1">实时官网探针</div>
+                  <div id="mProbeInfo" class="small">--</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card card-sm bg-body-tertiary">
+                <div class="card-body">
+                  <div class="subheader mb-1" id="mFeedTitle">学术热度 / ccfddl 同步</div>
+                  <div id="mFeedInfo" class="small">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">投稿策略建议与模板要求</label>
+            <div class="p-2 rounded border small" id="mStrategy">--</div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-4">
+              <label class="form-label small">我的进度状态</label>
+              <select id="mStatus" class="form-select form-select-sm">
+                <option value="重点备选">⭐ 重点备选</option>
+                <option value="待评估">待评估</option>
+                <option value="排版准备中">✍️ 排版准备中</option>
+                <option value="已投稿 Under Review">🚀 已投稿 Under Review</option>
+                <option value="Major Revision">🔧 Major Revision</option>
+                <option value="Minor Revision">✨ Minor Revision</option>
+                <option value="已录用">🎉 已录用</option>
+                <option value="远期储备">远期储备</option>
+                <option value="已截止">已截止</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">优先级</label>
+              <select id="mPriority" class="form-select form-select-sm">
+                <option value="S">S · 核心主攻</option>
+                <option value="A">A · 优先备选</option>
+                <option value="B">B · 稳健/保底</option>
+                <option value="C">C · 观察/已截</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">截稿日期 (YYYY-MM-DD，期刊留空)</label>
+              <input type="text" id="mDeadline" class="form-control form-control-sm mono-num" placeholder="如 2027-03-05" />
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small">我的个人笔记（自动持久保存）</label>
+            <textarea id="mNote" class="form-control form-control-sm" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" onclick="refreshSingleFromModal()">
+              <i class="ti ti-refresh me-1"></i>单独实时刷新
+            </button>
+            <button id="mDeleteBtn" class="btn btn-outline-danger btn-sm d-none" onclick="deleteCurrentVenue()">
+              <i class="ti ti-trash me-1"></i>删除此自定义项
+            </button>
+          </div>
+          <div class="d-flex gap-2">
+            <a id="mWebLink" class="btn btn-outline-secondary btn-sm" target="_blank"><i class="ti ti-world me-1"></i>打开官网</a>
+            <a id="mSubLink" class="btn btn-success btn-sm" target="_blank"><i class="ti ti-send me-1"></i>直达投稿系统</a>
+            <button class="btn btn-primary btn-sm" onclick="saveModalChanges()">保存修改</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Venue Modal -->
+  <div class="modal modal-blur fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">新增自定义监控期刊 / 会议</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label small">简称 *</label>
+              <input id="aName" class="form-control form-control-sm" placeholder="如 IEEE T-RO" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">类型</label>
+              <select id="aKind" class="form-select form-select-sm">
+                <option value="journal">期刊 (Journal)</option>
+                <option value="conference">会议 (Conference)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small">英文全称</label>
+              <input id="aFull" class="form-control form-control-sm" placeholder="IEEE Transactions on Robotics" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">西电定级 / 分区</label>
+              <input id="aCas" class="form-control form-control-sm" placeholder="中科院 1区 Top" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">CCF 等级</label>
+              <input id="aCcf" class="form-control form-control-sm" placeholder="CCF A / 非CCF" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">ISSN (期刊填，用于 OpenAlex 实时抓取)</label>
+              <input id="aIssn" class="form-control form-control-sm mono-num" placeholder="如 1552-3098" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">截稿日期 (会议填 YYYY-MM-DD)</label>
+              <input id="aDdl" class="form-control form-control-sm mono-num" placeholder="如 2027-04-15" />
+            </div>
+            <div class="col-12">
+              <label class="form-label small">官网 / CFP 监控链接 *</label>
+              <input id="aWeb" class="form-control form-control-sm" placeholder="https://..." />
+            </div>
+            <div class="col-12">
+              <label class="form-label small">投稿系统直链</label>
+              <input id="aSub" class="form-control form-control-sm" placeholder="https://mc.manuscriptcentral.com/..." />
+            </div>
+            <div class="col-12">
+              <label class="form-label small">备注</label>
+              <input id="aNote" class="form-control form-control-sm" placeholder="适配理由或注意事项" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+          <button class="btn btn-primary btn-sm" onclick="submitAddVenue()">添加并立即刷新</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta21/dist/js/tabler.min.js"></script>
+  <script>
+    const LS_KEY = 'venue_radar_overrides_v2';
+    let IS_LOCAL_API = false;
+    let STATE = { meta: {}, venues: [], probes: {}, last_full_refresh: null };
+    let BASE_VENUES = [];
+    let CURRENT_TAB = 'all';
+    let CURRENT_TAG = 'all';
+    let MODAL_VID = null;
+
+    function showToast(msg, type = 'primary') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = `alert alert-${type} shadow-sm mb-2 py-2 px-3 small`;
+      el.innerHTML = `<div class="d-flex align-items-center justify-content-between gap-2"><span>${esc(msg)}</span><button type="button" class="btn-close btn-sm" onclick="this.closest('.alert').remove()"></button></div>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const dark = html.getAttribute('data-bs-theme') === 'dark';
+      html.setAttribute('data-bs-theme', dark ? 'light' : 'dark');
+      document.getElementById('themeIcon').className = dark ? 'ti ti-moon' : 'ti ti-sun';
+      localStorage.setItem('venue_radar_theme', dark ? 'light' : 'dark');
+    }
+    if (localStorage.getItem('venue_radar_theme') === 'dark') toggleTheme();
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function getOverrides() {
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"patches":{},"custom":[],"deleted":[]}'); }
+      catch { return { patches: {}, custom: [], deleted: [] }; }
+    }
+    function setOverrides(ov) { localStorage.setItem(LS_KEY, JSON.stringify(ov)); }
+
+    function applyOverridesToVenues(baseList) {
+      const ov = getOverrides();
+      const delSet = new Set(ov.deleted || []);
+      const merged = [...(ov.custom || []), ...baseList]
+        .filter(v => !delSet.has(v.id))
+        .map(v => Object.assign({}, v, (ov.patches || {})[v.id] || {}));
+      return merged;
+    }
+
+    function detectGitHubRepoUrl() {
+      const host = location.hostname || '';
+      if (host.endsWith('.github.io')) {
+        const user = host.replace('.github.io', '');
+        const seg = (location.pathname || '/').split('/').filter(Boolean)[0];
+        if (user && seg) return `https://github.com/${user}/${seg}/actions`;
+        if (user) return `https://github.com/${user}/${user}.github.io/actions`;
+      }
+      return null;
+    }
+
+    function calcDaysLeft(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) return null;
+      const target = new Date(dateStr.slice(0, 10) + 'T23:59:59');
+      return Math.ceil((target.getTime() - Date.now()) / 86400000);
+    }
+
+    function formatLiveCountdown(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) return null;
+      const target = new Date(dateStr.slice(0, 10) + 'T23:59:59');
+      const diff = target.getTime() - Date.now();
+      if (diff <= 0) return { text: '已截稿', cls: 'text-secondary', days: -1 };
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const cls = d <= 30 ? 'countdown-urgent' : (d <= 90 ? 'countdown-soon' : 'countdown-ok');
+      return { text: `${d}天 ${String(h).padStart(2,'0')}时 ${String(m).padStart(2,'0')}分`, cls, days: d };
+    }
+
+    async function fetchState() {
+      // Detect local backend only when served from localhost / 127.0.0.1
+      const isLocalHost = ['127.0.0.1', 'localhost'].includes(location.hostname);
+      if (isLocalHost) {
+        try {
+          const r = await fetch('/api/state', { cache: 'no-store' });
+          if (r.ok) {
+            IS_LOCAL_API = true;
+            STATE = await r.json();
+            document.getElementById('modeBadge').textContent = '本地实时探针模式';
+            document.getElementById('modeBadge').className = 'badge bg-green-lt';
+            document.getElementById('footerModeInfo').textContent = '本地持久保存：venues_data.json · 端口 8765';
+            updateKPIs();
+            renderTable();
+            if (MODAL_VID) fillModal(MODAL_VID);
+            return;
+          }
+        } catch {}
+      }
+
+      // GitHub Pages / Static Cloud Mode (24/7 zero-server!)
+      IS_LOCAL_API = false;
+      const ts = Date.now();
+      const [rData, rCache] = await Promise.all([
+        fetch(`./venues_data.json?t=${ts}`),
+        fetch(`./live_cache.json?t=${ts}`).catch(() => null),
+      ]);
+      const dataObj = await rData.json();
+      const cacheObj = (rCache && rCache.ok) ? await rCache.json() : { last_full_refresh: null, probes: {} };
+      BASE_VENUES = dataObj.venues || [];
+      STATE = {
+        meta: dataObj.meta || {},
+        venues: applyOverridesToVenues(BASE_VENUES),
+        probes: cacheObj.probes || {},
+        last_full_refresh: cacheObj.last_full_refresh || null,
+      };
+      document.getElementById('modeBadge').textContent = 'GitHub Pages 24/7 云端模式';
+      document.getElementById('modeBadge').className = 'badge bg-purple-lt';
+      document.getElementById('footerModeInfo').textContent = '云端每 6h 自动更新 · 个人状态自动保存在本机浏览器';
+
+      const ghUrl = detectGitHubRepoUrl();
+      if (ghUrl) {
+        const a = document.getElementById('btnActions');
+        a.href = ghUrl;
+        a.classList.remove('d-none');
+      }
+      updateKPIs();
+      renderTable();
+      if (MODAL_VID) fillModal(MODAL_VID);
+    }
+
+    function updateKPIs() {
+      const venues = STATE.venues || [];
+      const probes = STATE.probes || {};
+      const cnyDays = calcDaysLeft(STATE.meta.cny_date || '2027-02-06');
+      document.getElementById('kpiCny').textContent = cnyDays !== null ? (cnyDays >= 0 ? `${cnyDays} 天` : '已过春节') : '--';
+
+      const q1 = venues.filter(v => v.kind === 'journal' && v.xidian_class === '1类').length;
+      document.getElementById('kpiQ1Count').textContent = `${q1} 本`;
+
+      const upcoming = venues
+        .filter(v => v.kind === 'conference' && v.deadline && v.user_status !== '已截止')
+        .map(v => ({ v, cd: formatLiveCountdown(v.deadline) }))
+        .filter(x => x.cd && x.cd.days >= 0)
+        .sort((a, b) => a.cd.days - b.cd.days);
+
+      if (upcoming.length > 0) {
+        const top = upcoming[0];
+        document.getElementById('kpiNextConfName').textContent = top.v.name;
+        document.getElementById('kpiNextConfDdl').textContent = top.cd.text;
+        document.getElementById('kpiNextConfSub').textContent = `${top.v.ccf} · ${top.v.deadline_label}`;
+      }
+
+      const total = venues.length;
+      const alive = venues.filter(v => {
+        const p = probes[v.id];
+        return p && (p.health === 'online' || p.health === 'protected');
+      }).length;
+      document.getElementById('kpiOnline').textContent = `${alive} / ${total}`;
+      document.getElementById('kpiLastSync').textContent = STATE.last_full_refresh
+        ? `上次巡检：${STATE.last_full_refresh}`
+        : '点击“立即实时刷新”同步数据';
+
+      document.getElementById('cntAll').textContent = total;
+      document.getElementById('cntJournal').textContent = venues.filter(v => v.kind === 'journal').length;
+      document.getElementById('cntConf').textContent = venues.filter(v => v.kind === 'conference').length;
+      document.getElementById('cntStar').textContent = venues.filter(v => v.starred || (v.user_status || '').includes('已投')).length;
+    }
+
+    function setTab(tab, el) {
+      CURRENT_TAB = tab;
+      document.querySelectorAll('#mainTabs .nav-link').forEach(a => a.classList.remove('active'));
+      el.classList.add('active');
+      renderTable();
+    }
+
+    function setTag(tag, el) {
+      CURRENT_TAG = tag;
+      document.querySelectorAll('.filter-pill').forEach(b => {
+        b.classList.remove('bg-primary', 'text-white');
+        b.classList.add('bg-secondary-lt');
+      });
+      el.classList.remove('bg-secondary-lt');
+      el.classList.add('bg-primary', 'text-white');
+      renderTable();
+    }
+
+    function statusBadgeClass(st) {
+      if (st.includes('已录用')) return 'border-success text-success fw-bold';
+      if (st.includes('已投稿') || st.includes('Revision')) return 'border-primary text-primary fw-bold';
+      if (st.includes('排版')) return 'border-warning text-warning fw-bold';
+      if (st.includes('重点')) return 'border-azure text-azure';
+      if (st.includes('截止')) return 'text-secondary';
+      return '';
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const probes = STATE.probes || {};
+      const list = (STATE.venues || []).filter(v => {
+        if (CURRENT_TAB === 'journal' && v.kind !== 'journal') return false;
+        if (CURRENT_TAB === 'conference' && v.kind !== 'conference') return false;
+        if (CURRENT_TAB === 'starred' && !v.starred && !(v.user_status || '').includes('已投')) return false;
+
+        if (CURRENT_TAG === 'xd1' && v.xidian_class !== '1类') return false;
+        if (CURRENT_TAG === 'xdlock' && !v.xidian_locked_1) return false;
+        if (CURRENT_TAG === 'q1' && !(v.cas_tier || '').includes('1区')) return false;
+        if (CURRENT_TAG === 'xdt1' && v.xidian_conf_tier !== 'T1') return false;
+        if (CURRENT_TAG === 'fast' && !v.dec_fast_cny) return false;
+        if (CURRENT_TAG === 'eu' && !v.is_europe) return false;
+
+        if (q) {
+          const hay = `${v.name} ${v.full_name} ${v.xidian_tier || ''} ${v.cas_tier} ${v.ccf} ${v.issn || ''} ${v.location || ''} ${v.user_note || ''} ${v.strategy || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('venueTbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-secondary">当前筛选条件下暂无匹配期刊或会议</td></tr>';
+        return;
+      }
+
+      const prioColors = { S: 'bg-red-lt', A: 'bg-azure-lt', B: 'bg-secondary-lt', C: 'bg-muted-lt' };
+      const statusOpts = ['重点备选', '待评估', '排版准备中', '已投稿 Under Review', 'Major Revision', 'Minor Revision', '已录用', '远期储备', '已截止'];
+
+      tbody.innerHTML = list.map(v => {
+        const p = probes[v.id] || null;
+        const kindBadge = v.kind === 'journal' ? '<span class="badge bg-green-lt">期刊</span>' : '<span class="badge bg-blue-lt">会议</span>';
+        const prioBadge = `<span class="badge ${prioColors[v.priority] || 'bg-secondary-lt'}">${esc(v.priority)}</span>`;
+        const fastBadge = v.dec_fast_cny ? '<span class="badge bg-orange-lt">年前可投</span>' : '';
+
+        let timeHtml = '';
+        if (v.kind === 'journal') {
+          timeHtml = `<div class="fw-medium text-success"><i class="ti ti-circle-check me-1"></i>滚动开放</div>
+                      <div class="text-secondary small">周期：${esc(v.review_cycle)}</div>`;
+        } else {
+          const cd = formatLiveCountdown(v.deadline);
+          const cdHtml = cd ? `<div class="mono-num ${cd.cls}">${cd.text}</div>` : `<div class="text-secondary small">待官网公布</div>`;
+          timeHtml = `${cdHtml}<div class="text-secondary small">${esc(v.deadline_label)}</div>`;
+        }
+
+        let liveHtml = '<span class="text-secondary small">待巡检</span>';
+        if (p) {
+          const dot = p.health === 'online'
+            ? '<span class="status-dot status-green me-1"></span>'
+            : (p.health === 'protected'
+              ? '<span class="status-dot status-yellow me-1"></span>'
+              : '<span class="status-dot status-red me-1"></span>');
+          const subLines = [];
+          if (p.openalex) {
+            const oa = p.openalex;
+            if (oa.openalex_2yr_citedness) subLines.push(`<span class="badge bg-purple-lt mono-num">均引≈${oa.openalex_2yr_citedness}</span>`);
+            if (oa.openalex_h_index) subLines.push(`<span class="badge bg-azure-lt mono-num">h=${oa.openalex_h_index}</span>`);
+          }
+          if (p.ccfddl && p.ccfddl.deadline) {
+            subLines.push(`<span class="badge bg-indigo-lt mono-num">ccfddl: ${esc(p.ccfddl.year)} · ${esc(String(p.ccfddl.deadline).slice(0,10))}</span>`);
+          }
+          if (p.signals && p.signals.length > 0 && subLines.length < 2) {
+            subLines.push(`<span class="signal-chip" title="${esc(p.signals[0])}">${esc(p.signals[0])}</span>`);
+          }
+          liveHtml = `
+            <div class="small mb-1">${dot}<span>${esc(p.health_label || '云端已巡检')}</span> ${p.latency_ms ? `<span class="text-secondary mono-num">${p.latency_ms}ms</span>` : ''}</div>
+            <div class="d-flex flex-wrap gap-1">${subLines.join('') || '<span class="text-secondary small">官网可达 · 点详情查看</span>'}</div>
+          `;
+        }
+
+        const selHtml = `
+          <select class="form-select form-select-sm status-select ${statusBadgeClass(v.user_status || '')}" onchange="quickUpdate('${v.id}', {user_status: this.value})">
+            ${statusOpts.map(s => `<option value="${s}" ${v.user_status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        `;
+
+        return `
+          <tr>
+            <td>
+              <div class="d-flex align-items-start gap-2">
+                <button class="star-btn ${v.starred ? 'active' : ''}" onclick="quickUpdate('${v.id}', {starred: ${!v.starred}})" title="星标关注">
+                  <i class="ti ${v.starred ? 'ti-star-filled' : 'ti-star'}"></i>
+                </button>
+                <div>
+                  <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <a href="#" class="venue-title" onclick="openModal('${v.id}'); return false;">${esc(v.name)}</a>
+                    ${prioBadge} ${kindBadge} ${fastBadge}
+                  </div>
+                  <div class="text-secondary small text-truncate" style="max-width: 290px;" title="${esc(v.user_note)}">${esc(v.user_note)}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="mb-1">
+                <span class="badge ${v.xidian_class === '1类' ? 'bg-red text-white' : (v.xidian_class === '2类' ? 'bg-azure-lt' : 'bg-secondary-lt')}">${esc(v.xidian_tier || v.cas_tier)}</span>
+              </div>
+              <div class="text-secondary small">${esc(v.cas_tier)} · ${esc(v.ccf)}</div>
+            </td>
+            <td>${timeHtml}</td>
+            <td>${liveHtml}</td>
+            <td>${selHtml}</td>
+            <td class="text-end text-nowrap">
+              <div class="btn-list flex-nowrap justify-content-end">
+                <a href="${esc(v.website)}" target="_blank" class="btn btn-sm btn-icon btn-ghost-secondary" title="打开官网/CFP"><i class="ti ti-world"></i></a>
+                <a href="${esc(v.submit_url)}" target="_blank" class="btn btn-sm btn-icon btn-ghost-success" title="直达投稿系统"><i class="ti ti-send"></i></a>
+                <button class="btn btn-sm btn-outline-primary" onclick="openModal('${v.id}')">详情</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function quickUpdate(id, patch) {
+      if (IS_LOCAL_API) {
+        await fetch('/api/venue/update', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, ...patch }),
+        });
+        await fetchState();
+      } else {
+        const ov = getOverrides();
+        ov.patches[id] = Object.assign({}, ov.patches[id] || {}, patch);
+        setOverrides(ov);
+        STATE.venues = applyOverridesToVenues(BASE_VENUES);
+        updateKPIs();
+        renderTable();
+        if (MODAL_VID === id) fillModal(id);
+      }
+    }
+
+    // Browser-direct live refresh for GitHub Pages mode (CORS-enabled OpenAlex + jsDelivr ccfddl!)
+    async function browserDirectRefresh(targetId = null) {
+      const venues = targetId ? STATE.venues.filter(v => v.id === targetId) : STATE.venues;
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      const nowStr = bj.toISOString().replace('T', ' ').slice(0, 19) + ' (浏览器直连·UTC+8)';
+
+      // 1. Live OpenAlex batch query for journals
+      const issns = venues.filter(v => v.kind === 'journal' && v.issn).map(v => v.issn);
+      if (issns.length > 0) {
+        try {
+          const r = await fetch(`https://api.openalex.org/sources?filter=issn:${issns.join('|')}&per-page=50&select=id,issn,issn_l,display_name,summary_stats,works_count`);
+          if (r.ok) {
+            const j = await r.json();
+            for (const item of (j.results || [])) {
+              const setI = new Set(item.issn || []);
+              if (item.issn_l) setI.add(item.issn_l);
+              const stats = item.summary_stats || {};
+              for (const v of venues) {
+                if (v.issn && setI.has(v.issn)) {
+                  const prev = STATE.probes[v.id] || { health: 'online', health_label: 'OpenAlex实时连通', latency_ms: 0 };
+                  STATE.probes[v.id] = Object.assign({}, prev, {
+                    checked_at: nowStr,
+                    openalex: {
+                      openalex_2yr_citedness: Number((stats['2yr_mean_citedness'] || 0).toFixed(2)),
+                      openalex_h_index: Number(stats.h_index || 0),
+                      openalex_works_total: Number(item.works_count || 0),
+                    }
+                  });
+                }
+              }
+            }
+          }
+        } catch {}
+      }
+
+      // 2. Live ccfddl YAML fetch via jsDelivr CDN for conferences
+      const confs = venues.filter(v => v.kind === 'conference' && v.ccfddl_path);
+      await Promise.all(confs.map(async v => {
+        try {
+          const r = await fetch(`https://cdn.jsdelivr.net/gh/ccfddl/ccf-deadlines@main/conference/${v.ccfddl_path}`);
+          if (!r.ok) return;
+          const txt = await r.text();
+          const blocks = txt.split(/\n\s*-\s+year:\s*/);
+          let best = null, bestYr = -1;
+          for (let i = 1; i < blocks.length; i++) {
+            const my = blocks[i].trim().match(/^(\d{4})/);
+            if (!my) continue;
+            const yr = parseInt(my[1], 10);
+            if (yr > bestYr) {
+              bestYr = yr;
+              const mDdl = blocks[i].match(/deadline:\s*['"]?([0-9\-:\sTBD]+)['"]?/);
+              const mTz = blocks[i].match(/timezone:\s*([^\n]+)/);
+              const mDate = blocks[i].match(/date:\s*([^\n]+)/);
+              const mPlace = blocks[i].match(/place:\s*([^\n]+)/);
+              best = {
+                year: yr,
+                deadline: mDdl ? mDdl[1].trim() : null,
+                timezone: mTz ? mTz[1].trim().replace(/['"]/g, '') : 'AoE',
+                date: mDate ? mDate[1].trim().replace(/['"]/g, '') : '',
+                place: mPlace ? mPlace[1].trim().replace(/['"]/g, '') : '',
+              };
+            }
+          }
+          if (best) {
+            const prev = STATE.probes[v.id] || { health: 'online', health_label: 'ccfddl实时同步', latency_ms: 0 };
+            STATE.probes[v.id] = Object.assign({}, prev, { checked_at: nowStr, ccfddl: best });
+          }
+        } catch {}
+      }));
+
+      if (!targetId) STATE.last_full_refresh = nowStr;
+      updateKPIs();
+      renderTable();
+      if (MODAL_VID) fillModal(MODAL_VID);
+      showToast('浏览器实时刷新完成！OpenAlex 期刊指标与 ccfddl 截稿已更新；官网 HTTP 探针由 GitHub Actions 每 6 小时自动巡检。', 'success');
+    }
+
+    async function triggerRefresh() {
+      const btn = document.getElementById('btnRefresh');
+      const icon = document.getElementById('refreshIcon');
+      const txt = document.getElementById('refreshText');
+      btn.disabled = true;
+      icon.classList.add('spin-icon');
+      txt.textContent = '实时刷新中...';
+      try {
+        if (IS_LOCAL_API) {
+          await fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+          await fetchState();
+          showToast('本地 28 站点全网实时探测已完成！', 'success');
+        } else {
+          await browserDirectRefresh(null);
+        }
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove('spin-icon');
+        txt.textContent = '立即实时刷新';
+      }
+    }
+
+    function openModal(id) {
+      MODAL_VID = id;
+      fillModal(id);
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('detailModal')).show();
+    }
+
+    function fillModal(id) {
+      const v = (STATE.venues || []).find(x => x.id === id);
+      if (!v) return;
+      const p = (STATE.probes || {})[id] || null;
+      document.getElementById('mTitle').textContent = `${v.name} (${v.xidian_tier || v.cas_tier})`;
+      document.getElementById('mFullName').textContent = `${v.full_name}${v.issn ? ' · ISSN ' + v.issn : ''}`;
+      document.getElementById('mStrategy').innerHTML = `
+        <div><strong>策略：</strong>${esc(v.strategy)}</div>
+        <div class="mt-1"><strong>模板与周期：</strong>${esc(v.template_note || '见官网')} ｜ ${esc(v.review_cycle)}</div>
+      `;
+      document.getElementById('mStatus').value = v.user_status || '待评估';
+      document.getElementById('mPriority').value = v.priority || 'A';
+      document.getElementById('mDeadline').value = v.deadline || '';
+      document.getElementById('mNote').value = v.user_note || '';
+      document.getElementById('mWebLink').href = v.website || '#';
+      document.getElementById('mSubLink').href = v.submit_url || v.website || '#';
+      document.getElementById('mDeleteBtn').classList.toggle('d-none', !v.custom);
+
+      if (p) {
+        const sigs = (p.signals || []).map(s => `<div class="mt-1 text-primary">• ${esc(s)}</div>`).join('');
+        document.getElementById('mProbeInfo').innerHTML = `
+          <div>状态：<strong>${esc(p.health_label || '正常')}</strong>${p.latency_ms ? `（${p.latency_ms} ms）` : ''}</div>
+          <div>探测时间：<span class="mono-num">${esc(p.checked_at)}</span></div>
+          ${p.page_title ? `<div class="text-secondary mt-1">页面标题：${esc(p.page_title)}</div>` : ''}
+          ${sigs}
+        `;
+        if (v.kind === 'journal' && p.openalex) {
+          const oa = p.openalex;
+          document.getElementById('mFeedTitle').textContent = 'OpenAlex 期刊实时指标';
+          document.getElementById('mFeedInfo').innerHTML = `
+            <div>近2年均引 (≈IF)：<strong class="mono-num">${oa.openalex_2yr_citedness ?? '--'}</strong> ｜ h-index：<strong class="mono-num">${oa.openalex_h_index ?? '--'}</strong></div>
+            <div class="text-secondary mt-1">OpenAlex 收录总文献量：<span class="mono-num">${(oa.openalex_works_total || 0).toLocaleString()}</span></div>
+          `;
+        } else if (v.kind === 'conference' && p.ccfddl) {
+          const c = p.ccfddl;
+          document.getElementById('mFeedTitle').textContent = 'ccfddl 实时截稿同步';
+          document.getElementById('mFeedInfo').innerHTML = `
+            <div>最新届次：<strong>${esc(c.year)}</strong> ｜ 截稿：<strong class="mono-num">${esc(c.deadline)}</strong> (${esc(c.timezone)})</div>
+            <div>会期与地点：${esc(c.date)} · ${esc(c.place)}</div>
+          `;
+        } else {
+          document.getElementById('mFeedTitle').textContent = '扩展实时源';
+          document.getElementById('mFeedInfo').innerHTML = '<span class="text-secondary">官网已由云端巡检覆盖</span>';
+        }
+      } else {
+        document.getElementById('mProbeInfo').textContent = '尚未执行探测，点击下方按钮刷新';
+        document.getElementById('mFeedInfo').textContent = '--';
+      }
+    }
+
+    async function saveModalChanges() {
+      if (!MODAL_VID) return;
+      const ddl = document.getElementById('mDeadline').value.trim() || null;
+      await quickUpdate(MODAL_VID, {
+        user_status: document.getElementById('mStatus').value,
+        priority: document.getElementById('mPriority').value,
+        deadline: ddl,
+        user_note: document.getElementById('mNote').value.trim(),
+      });
+      bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();
+      showToast('修改已保存！', 'success');
+    }
+
+    async function refreshSingleFromModal() {
+      if (!MODAL_VID) return;
+      document.getElementById('mProbeInfo').innerHTML = '<span class="text-primary">正在实时刷新...</span>';
+      if (IS_LOCAL_API) {
+        await fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: MODAL_VID }) });
+        await fetchState();
+      } else {
+        await browserDirectRefresh(MODAL_VID);
+      }
+    }
+
+    async function deleteCurrentVenue() {
+      if (!MODAL_VID || !confirm('确认删除此自定义监控项？')) return;
+      if (IS_LOCAL_API) {
+        await fetch('/api/venue/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: MODAL_VID }) });
+        await fetchState();
+      } else {
+        const ov = getOverrides();
+        ov.custom = (ov.custom || []).filter(v => v.id !== MODAL_VID);
+        ov.deleted = [...new Set([...(ov.deleted || []), MODAL_VID])];
+        setOverrides(ov);
+        STATE.venues = applyOverridesToVenues(BASE_VENUES);
+        updateKPIs();
+        renderTable();
+      }
+      bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();
+      MODAL_VID = null;
+    }
+
+    async function submitAddVenue() {
+      const name = document.getElementById('aName').value.trim();
+      if (!name) { alert('请填写期刊或会议简称'); return; }
+      const payload = {
+        name,
+        kind: document.getElementById('aKind').value,
+        full_name: document.getElementById('aFull').value.trim() || name,
+        cas_tier: document.getElementById('aCas').value.trim() || '待核对',
+        xidian_tier: document.getElementById('aCas').value.trim() || '自定义目标',
+        xidian_class: (document.getElementById('aCas').value || '').includes('1区') ? '1类' : '2类',
+        ccf: document.getElementById('aCcf').value.trim() || '待核对',
+        issn: document.getElementById('aIssn').value.trim() || null,
+        deadline: document.getElementById('aDdl').value.trim() || null,
+        deadline_label: document.getElementById('aDdl').value.trim() || '滚动投稿',
+        review_cycle: '见官网',
+        website: document.getElementById('aWeb').value.trim(),
+        submit_url: document.getElementById('aSub').value.trim() || document.getElementById('aWeb').value.trim(),
+        user_status: '重点备选',
+        priority: 'A',
+        starred: true,
+        user_note: document.getElementById('aNote').value.trim(),
+        strategy: '自定义监控目标',
+        custom: true,
+      };
+      if (IS_LOCAL_API) {
+        await fetch('/api/venue/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        setTimeout(fetchState, 1200);
+        await fetchState();
+      } else {
+        payload.id = 'custom-' + Date.now();
+        const ov = getOverrides();
+        ov.custom = [payload, ...(ov.custom || [])];
+        setOverrides(ov);
+        STATE.venues = applyOverridesToVenues(BASE_VENUES);
+        updateKPIs();
+        renderTable();
+        browserDirectRefresh(payload.id);
+      }
+      bootstrap.Modal.getInstance(document.getElementById('addModal')).hide();
+      ['aName','aFull','aCas','aCcf','aIssn','aDdl','aWeb','aSub','aNote'].forEach(id => document.getElementById(id).value = '');
+      showToast(`已添加「${name}」到监控列表！`, 'success');
+    }
+
+    function exportCsvClient() {
+      const headers = ['类型','优先级','星标','名称','全称','西电定级','中科院分区','CCF','截稿/出版','审稿周期','我的状态','OpenAlex均引','h-index','官网状态','官网','投稿入口','备注'];
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [headers.map(escCsv).join(',')];
+      for (const v of (STATE.venues || [])) {
+        const p = (STATE.probes || {})[v.id] || {};
+        const oa = p.openalex || {};
+        rows.push([
+          v.kind === 'journal' ? '期刊' : '会议', v.priority, v.starred ? '★' : '', v.name, v.full_name,
+          v.xidian_tier || '', v.cas_tier, v.ccf, v.deadline_label, v.review_cycle, v.user_status,
+          oa.openalex_2yr_citedness ?? '', oa.openalex_h_index ?? '', p.health_label || '',
+          v.website, v.submit_url, v.user_note
+        ].map(escCsv).join(','));
+      }
+      const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `venue_radar_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function exportUserBackup() {
+      const blob = new Blob([JSON.stringify(getOverrides(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `venue_radar_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importUserBackup(inp) {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          setOverrides(obj);
+          STATE.venues = applyOverridesToVenues(BASE_VENUES);
+          updateKPIs();
+          renderTable();
+          showToast('已成功导入个人投稿进度备份！', 'success');
+        } catch { alert('JSON 文件格式不正确'); }
+      };
+      reader.readAsText(file);
+      inp.value = '';
+    }
+
+    function resetLocalOverrides() {
+      if (!confirm('确认清空当前浏览器的本地状态覆盖，恢复仓库默认数据？')) return;
+      localStorage.removeItem(LS_KEY);
+      fetchState();
+      showToast('已恢复默认列表', 'info');
+    }
+
+    fetchState();
+    setInterval(updateKPIs, 30000);
+  </script>
+</body>
+</html>
