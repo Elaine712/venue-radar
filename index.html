@@ -404,7 +404,7 @@
               <div class="card-body py-2 px-3 small text-secondary lh-base">
                 <div class="mb-1"><strong>① 审稿最快·稳锁西电1类：</strong><code>IEEE T-IM</code>（推荐1类表 #31，<strong>1.5–2.5月超快</strong>，按附件2第3条就高稳拿1类）与 <code>IEEE TCSVT</code>（推荐表 #23 + 中科院1区 + CCF B，<strong>2–3.5月极快</strong>）。</div>
                 <div class="mb-1"><strong>② 零争议双锁旗舰1类：</strong><code>IEEE T-ITS</code>（#32，自动驾驶主阵地）、<code>IEEE TMM</code>（#38）、<code>Pattern Recognition</code>（#60）、<code>IEEE T-GRS</code>（#27）。</div>
-                <div><strong>③ CCF A vs 中科院1区与风险提示：</strong>在西电〔2025〕1号中，<strong>中科院1区、CCF A 与 71本推荐1类均属【1类贡献度】</strong>；校内毕业/奖学金优先选<strong>推荐表锁死1类</strong>（无分区波动），学术求职/大厂算法岗 <strong>CCF A 顶会（CVPR/ICCV/AAAI）</strong>辨识度更高。<code>IEEE T-IV</code> 不在71本推荐表内，政策稳妥度低于双锁刊；<code>ITSC/IV</code> 属〔2023〕1号交流会议。</div>
+                <div><strong>③ 冲顶+稳保路线（仅限 CCF A/B 或西电 1/2 类，不考虑 3 类）：</strong>1月4/11日冲 <strong>IJCAI 2027</strong>（CCF A·1类，2月底初筛止损）；若初筛未过，3–4月无缝接力 <strong>ACM MM 2027</strong>（香港 CCF A）/ <strong>ICCV 2027</strong>（香港 CCF A）/ <strong>ECAI 2027</strong>（雅典 CCF B），或直接转投 <strong>TCSVT / T-IM / T-ITS</strong> 稳拿西电 1 类。</div>
               </div>
             </div>
           </div>
@@ -448,8 +448,8 @@
                     <button type="button" class="filter-chip" data-tag="fast" aria-pressed="false" onclick="setTag('fast', this)">12月投·快审</button>
                     <button type="button" class="filter-chip" data-tag="q1" aria-pressed="false" onclick="setTag('q1', this)">中科院 1区</button>
                     <button type="button" class="filter-chip" data-tag="ccfa" aria-pressed="false" onclick="setTag('ccfa', this)">CCF A</button>
-                    <button type="button" class="filter-chip" data-tag="xdt1" aria-pressed="false" onclick="setTag('xdt1', this)">交流 T1</button>
-                    <button type="button" class="filter-chip" data-tag="eu" aria-pressed="false" onclick="setTag('eu', this)">欧洲会议</button>
+                    <button type="button" class="filter-chip" data-tag="ccfab" aria-pressed="false" onclick="setTag('ccfab', this)">CCF A/B</button>
+                    <button type="button" class="filter-chip" data-tag="eu" aria-pressed="false" onclick="setTag('eu', this)">欧洲 A/B</button>
                   </div>
                 </div>
                 <div class="col-12 col-lg-5">
@@ -964,7 +964,7 @@
         if (CURRENT_TAG === 'xdlock' && !v.xidian_locked_1) return false;
         if (CURRENT_TAG === 'q1' && !(v.cas_tier || '').includes('1区')) return false;
         if (CURRENT_TAG === 'ccfa' && !(v.ccf || '').toUpperCase().includes('CCF A')) return false;
-        if (CURRENT_TAG === 'xdt1' && v.xidian_conf_tier !== 'T1') return false;
+        if (CURRENT_TAG === 'ccfab' && !/CCF\s*[AB]/i.test(v.ccf || '')) return false;
         if (CURRENT_TAG === 'fast' && !v.dec_fast_cny) return false;
         if (CURRENT_TAG === 'eu' && !v.is_europe) return false;
 
