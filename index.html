@@ -2,269 +2,560 @@
 <html lang="zh-CN" data-bs-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#206bc4" />
   <title>3D感知投稿雷达 · 期刊与顶会 24/7 实时监控看板</title>
   <!-- Official Tabler Admin Dashboard Template (MIT Open-Source via jsDelivr CDN) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta21/dist/css/tabler.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.24.0/dist/tabler-icons.min.css" />
   <style>
     :root {
-      --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --radar-nav-bg: rgba(255, 255, 255, 0.92);
+      --radar-card-hover: rgba(32, 107, 196, 0.04);
+      --radar-chip-bg: #f1f5f9;
+      --radar-chip-text: #334155;
+      --radar-chip-border: #e2e8f0;
+      --radar-metric-bg: #f8fafc;
     }
-    .venue-title { font-weight: 600; color: inherit; text-decoration: none; }
-    .venue-title:hover { color: var(--tblr-primary); text-decoration: underline; }
+    [data-bs-theme="dark"] {
+      --radar-nav-bg: rgba(24, 36, 51, 0.92);
+      --radar-card-hover: rgba(66, 153, 225, 0.08);
+      --radar-chip-bg: rgba(148, 163, 184, 0.14);
+      --radar-chip-text: #cbd5e1;
+      --radar-chip-border: rgba(148, 163, 184, 0.22);
+      --radar-metric-bg: rgba(15, 23, 42, 0.45);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+
+    /* Sticky translucent navbar */
+    .radar-navbar {
+      background: var(--radar-nav-bg) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--tblr-border-color);
+      min-height: 56px;
+    }
+    .brand-title { font-size: 0.98rem; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.72rem; }
+
+    /* KPI cards - compact 2x2 on mobile, 4-up on desktop */
+    .kpi-card { transition: border-color 0.15s ease, transform 0.15s ease; }
+    .kpi-card:hover { border-color: rgba(32, 107, 196, 0.35); }
+    .kpi-value {
+      font-size: clamp(1.22rem, 2.2vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      color: var(--tblr-secondary-color);
+    }
+    .kpi-sub { font-size: 0.75rem; line-height: 1.4; }
+
     .mono-num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Collapsible strategy banner */
+    .strategy-toggle {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      color: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+    .strategy-toggle:focus-visible { outline: 2px solid var(--tblr-primary); outline-offset: -2px; border-radius: 6px; }
+    .strategy-chevron { transition: transform 0.2s ease; flex-shrink: 0; }
+    .strategy-toggle[aria-expanded="true"] .strategy-chevron { transform: rotate(180deg); }
+
+    /* Horizontal smooth scroll bars for mobile tabs & filter chips */
+    .scroll-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .scroll-strip::-webkit-scrollbar { display: none; }
+    @media (min-width: 992px) {
+      .filter-strip { flex-wrap: wrap; overflow-x: visible; }
+    }
+
+    .nav-tabs-scroll {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-tabs-scroll::-webkit-scrollbar { display: none; }
+    .nav-tabs-scroll .nav-link { white-space: nowrap; flex-shrink: 0; }
+
+    /* Accessible filter buttons */
+    .filter-chip {
+      appearance: none;
+      border: 1px solid var(--radar-chip-border);
+      background: var(--radar-chip-bg);
+      color: var(--radar-chip-text);
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.25;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .filter-chip:hover { border-color: var(--tblr-primary); color: var(--tblr-primary); }
+    .filter-chip.active {
+      background: var(--tblr-primary);
+      border-color: var(--tblr-primary);
+      color: #ffffff;
+    }
+    .filter-chip:focus-visible { outline: 2px solid var(--tblr-primary); outline-offset: 2px; }
+
+    /* Desktop table styles */
+    .venue-title {
+      font-weight: 650;
+      color: inherit;
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .venue-title:hover { color: var(--tblr-primary); text-decoration: underline; }
+    .venue-title:focus-visible { outline: 2px solid var(--tblr-primary); outline-offset: 2px; border-radius: 4px; }
+
     .signal-chip {
-      display: inline-block; max-width: 260px; white-space: nowrap; overflow: hidden;
+      display: inline-block; max-width: 240px; white-space: nowrap; overflow: hidden;
       text-overflow: ellipsis; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px;
       background: rgba(32, 107, 196, 0.08); color: var(--tblr-primary);
     }
     [data-bs-theme="dark"] .signal-chip { background: rgba(66, 153, 225, 0.16); color: #90cdf4; }
-    .star-btn { cursor: pointer; border: none; background: transparent; padding: 2px 4px; font-size: 1.05rem; line-height: 1; }
+
+    .star-btn {
+      cursor: pointer; border: none; background: transparent;
+      width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 6px; font-size: 1.05rem; line-height: 1; flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+    .star-btn:hover { background: var(--radar-card-hover); }
     .star-btn.active { color: #f59f00; }
-    .star-btn:not(.active) { color: #adb5bd; }
-    .status-select { min-width: 122px; font-size: 0.8rem; padding: 0.22rem 1.7rem 0.22rem 0.5rem; }
-    .filter-pill { cursor: pointer; user-select: none; }
+    .star-btn:not(.active) { color: #94a3b8; }
+
+    .status-select { min-width: 124px; font-size: 0.8rem; padding: 0.25rem 1.75rem 0.25rem 0.55rem; }
     .countdown-urgent { color: #d63939; font-weight: 700; }
     .countdown-soon { color: #f76707; font-weight: 600; }
     .countdown-ok { color: #2fb344; font-weight: 600; }
+
+    .table-sticky th {
+      position: sticky; top: 0; z-index: 2;
+      background: var(--tblr-bg-surface-tertiary);
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+    }
+    .table tbody tr { transition: background-color 0.12s ease; }
+
+    /* Mobile Venue Cards (< 992px) */
+    .venue-card {
+      border: 1px solid var(--tblr-border-color);
+      border-left-width: 3px;
+      border-radius: 10px;
+      background: var(--tblr-bg-surface);
+      padding: 0.875rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .venue-card.prio-S { border-left-color: #d63939; }
+    .venue-card.prio-A { border-left-color: #206bc4; }
+    .venue-card.prio-B { border-left-color: #64748b; }
+    .venue-card.prio-C { border-left-color: #94a3b8; }
+
+    .mobile-metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: var(--radar-metric-bg);
+      border: 1px solid var(--tblr-border-color);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .touch-btn { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Skeleton loader */
+    .skel-bar {
+      height: 14px; border-radius: 4px;
+      background: linear-gradient(90deg, var(--radar-chip-bg) 25%, rgba(148,163,184,0.22) 50%, var(--radar-chip-bg) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     .spin-icon { animation: spin 0.9s linear infinite; display: inline-block; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-    .table-sticky th { position: sticky; top: 0; z-index: 2; background: var(--tblr-bg-surface-tertiary); }
-    #toastBox { position: fixed; right: 16px; bottom: 16px; z-index: 1090; max-width: 380px; }
+
+    /* Floating toast & back-to-top */
+    #toastBox {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 1090;
+      max-width: 380px;
+    }
+    #btnTop {
+      position: fixed;
+      right: 16px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 1040;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+    #btnTop.show { display: inline-flex; }
+
+    @media (max-width: 575.98px) {
+      .kpi-card .card-body { padding: 0.75rem; }
+      .kpi-badge-text { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #toastBox { left: 12px; right: 12px; max-width: none; }
+      .mobile-metric-grid { grid-template-columns: 1fr; gap: 0.4rem; }
+      .modal-footer { gap: 0.5rem; }
+    }
   </style>
 </head>
 <body>
   <div class="page">
-    <!-- Top Navbar -->
-    <header class="navbar navbar-expand-md d-print-none sticky-top">
-      <div class="container-xl">
-        <a class="navbar-brand navbar-brand-autodark d-flex align-items-center gap-2" href="#">
-          <span class="avatar avatar-sm bg-primary text-white"><i class="ti ti-radar-2"></i></span>
-          <div>
-            <div class="fw-bold lh-1 d-flex align-items-center gap-2">
-              <span>3D感知投稿雷达</span>
-              <span id="modeBadge" class="badge bg-azure-lt" style="font-size: 0.68rem;">检测模式中...</span>
+    <!-- Responsive Top Navbar -->
+    <header class="navbar radar-navbar d-print-none sticky-top">
+      <div class="container-xl d-flex align-items-center justify-content-between gap-2 flex-nowrap">
+        <a class="navbar-brand navbar-brand-autodark d-flex align-items-center gap-2 py-1 me-0 min-w-0" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">
+          <span class="avatar avatar-sm bg-primary text-white flex-shrink-0" aria-hidden="true"><i class="ti ti-radar-2"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold lh-1 d-flex align-items-center gap-2 brand-title">
+              <span class="text-truncate">3D感知投稿雷达</span>
+              <span id="modeBadge" class="badge bg-azure-lt d-none d-sm-inline-block" style="font-size: 0.66rem;">检测中...</span>
             </div>
-            <div class="text-secondary small fw-normal" style="font-size: 0.72rem;">期刊与顶会 24/7 自动监控 · 2026.12 投递作战室</div>
+            <div class="text-secondary fw-normal brand-sub d-none d-md-block mt-1">期刊与顶会 24/7 自动监控 · 2026.12 投递作战室</div>
           </div>
         </a>
 
-        <div class="navbar-nav flex-row order-md-last align-items-center gap-2 flex-wrap">
-          <button id="btnRefresh" class="btn btn-primary btn-sm" onclick="triggerRefresh()">
+        <!-- Desktop Toolbar (>= md) -->
+        <div class="d-none d-md-flex align-items-center gap-2 flex-shrink-0">
+          <button id="btnRefresh" type="button" class="btn btn-primary btn-sm" onclick="triggerRefresh()">
             <i id="refreshIcon" class="ti ti-refresh me-1"></i>
             <span id="refreshText">立即实时刷新</span>
           </button>
-          <a id="btnActions" class="btn btn-outline-azure btn-sm d-none" href="#" target="_blank" title="前往 GitHub Actions 一键触发全网官网巡检">
+          <a id="btnActions" class="btn btn-outline-azure btn-sm d-none" href="#" target="_blank" rel="noopener" title="前往 GitHub Actions 查看或手动触发 24/7 全网巡检">
             <i class="ti ti-brand-github me-1"></i>云端巡检
           </a>
-          <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
+          <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
             <i class="ti ti-plus me-1"></i>新增目标
           </button>
-          <button class="btn btn-outline-secondary btn-sm" onclick="exportCsvClient()">
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="exportCsvClient()">
             <i class="ti ti-file-spreadsheet me-1"></i>导出 CSV
           </button>
           <div class="dropdown">
-            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" title="跨设备备份/恢复个人状态与笔记">
+            <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" title="跨设备备份/恢复个人状态与笔记">
               <i class="ti ti-cloud-upload me-1"></i>同步备份
             </button>
             <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item" href="#" onclick="exportUserBackup(); return false;"><i class="ti ti-download me-2"></i>导出个人状态 JSON</a>
-              <a class="dropdown-item" href="#" onclick="document.getElementById('importFile').click(); return false;"><i class="ti ti-upload me-2"></i>导入个人状态 JSON</a>
+              <button type="button" class="dropdown-item" onclick="exportUserBackup()"><i class="ti ti-download me-2"></i>导出个人状态 JSON</button>
+              <button type="button" class="dropdown-item" onclick="document.getElementById('importFile').click()"><i class="ti ti-upload me-2"></i>导入个人状态 JSON</button>
               <div class="dropdown-divider"></div>
-              <a class="dropdown-item text-danger" href="#" onclick="resetLocalOverrides(); return false;"><i class="ti ti-restore me-2"></i>重置浏览器本地修改</a>
+              <button type="button" class="dropdown-item text-danger" onclick="resetLocalOverrides()"><i class="ti ti-restore me-2"></i>重置浏览器本地修改</button>
             </div>
-            <input type="file" id="importFile" accept=".json" class="d-none" onchange="importUserBackup(this)" />
           </div>
-          <button id="btnTheme" class="btn btn-icon btn-sm btn-ghost-secondary" onclick="toggleTheme()" title="切换深浅色主题">
+          <button id="btnTheme" type="button" class="btn btn-icon btn-sm btn-ghost-secondary" onclick="toggleTheme()" aria-label="切换深浅色主题" title="切换深浅色主题">
             <i id="themeIcon" class="ti ti-moon"></i>
           </button>
         </div>
+
+        <!-- Compact Mobile Toolbar (< md) -->
+        <div class="d-flex d-md-none align-items-center gap-1 flex-shrink-0">
+          <button id="btnRefreshMob" type="button" class="btn btn-primary btn-sm touch-btn px-2" onclick="triggerRefresh()" aria-label="立即实时刷新">
+            <i id="refreshIconMob" class="ti ti-refresh me-1"></i><span>刷新</span>
+          </button>
+          <button type="button" class="btn btn-icon btn-sm btn-ghost-secondary touch-btn" onclick="toggleTheme()" aria-label="切换深浅色主题">
+            <i id="themeIconMob" class="ti ti-moon"></i>
+          </button>
+          <div class="dropdown">
+            <button type="button" class="btn btn-icon btn-sm btn-outline-secondary touch-btn" data-bs-toggle="dropdown" aria-label="更多操作">
+              <i class="ti ti-dots-vertical"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow">
+              <div class="dropdown-header py-1 small" id="modeBadgeMob">GitHub Pages 24/7</div>
+              <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#addModal"><i class="ti ti-plus me-2 text-primary"></i>新增监控目标</button>
+              <button type="button" class="dropdown-item" onclick="exportCsvClient()"><i class="ti ti-file-spreadsheet me-2 text-success"></i>导出 Excel / CSV</button>
+              <a id="btnActionsMob" class="dropdown-item d-none" href="#" target="_blank" rel="noopener"><i class="ti ti-brand-github me-2"></i>前往 GitHub Actions</a>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item" onclick="exportUserBackup()"><i class="ti ti-download me-2"></i>导出个人备份 JSON</button>
+              <button type="button" class="dropdown-item" onclick="document.getElementById('importFile').click()"><i class="ti ti-upload me-2"></i>导入个人备份 JSON</button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item text-danger" onclick="resetLocalOverrides()"><i class="ti ti-restore me-2"></i>重置本地修改</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="importFile" accept=".json" class="d-none" onchange="importUserBackup(this)" />
       </div>
     </header>
 
-    <div class="page-wrapper">
-      <div class="page-body mt-3">
-        <div class="container-xl">
+    <main class="page-wrapper">
+      <div class="page-body mt-2 mt-md-3">
+        <div class="container-xl px-2 px-sm-3">
 
-          <!-- 4 Top KPI Cards -->
-          <div class="row row-deck row-cards mb-3">
-            <div class="col-sm-6 col-lg-3">
-              <div class="card">
-                <div class="card-body">
-                  <div class="d-flex align-items-center">
-                    <div class="subheader">2026.12 投递 → 2027 春节</div>
-                    <span class="ms-auto badge bg-orange-lt">2027-02-06 除夕</span>
+          <!-- 4 Top KPI Cards (2x2 on Mobile, 4x1 on Desktop) -->
+          <div class="row row-deck g-2 g-md-3 mb-2 mb-md-3">
+            <div class="col-6 col-lg-3">
+              <div class="card kpi-card h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                  <div class="d-flex align-items-center justify-content-between gap-1">
+                    <div class="kpi-label text-truncate">距离 2027 春节</div>
+                    <span class="badge bg-orange-lt kpi-badge-text">02-06 除夕</span>
                   </div>
-                  <div class="h1 mb-1 mt-1 mono-num" id="kpiCny">-- 天</div>
-                  <div class="text-secondary small">12月投出快审刊，过年期间自动推进审稿，年后收一审意见</div>
+                  <div class="kpi-value mono-num my-1" id="kpiCny">-- 天</div>
+                  <div class="text-secondary kpi-sub d-none d-sm-block">12月投出快审刊，过年期间自动推进审稿</div>
+                  <div class="text-secondary kpi-sub d-sm-none text-truncate">12月投·年后收意见</div>
                 </div>
               </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
-              <div class="card">
-                <div class="card-body">
-                  <div class="d-flex align-items-center">
-                    <div class="subheader">12月立即可投 · 西电1类期刊</div>
-                    <span class="ms-auto badge bg-green-lt">西电〔2025〕1号</span>
+            <div class="col-6 col-lg-3">
+              <div class="card kpi-card h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                  <div class="d-flex align-items-center justify-content-between gap-1">
+                    <div class="kpi-label text-truncate">西电 1 类期刊</div>
+                    <span class="badge bg-green-lt kpi-badge-text">〔2025〕1号</span>
                   </div>
-                  <div class="h1 mb-1 mt-1 mono-num" id="kpiQ1Count">-- 本</div>
-                  <div class="text-secondary small">白纸黑字锁1类：T-ITS / TCSVT / T-IM / TMM / PR</div>
+                  <div class="kpi-value mono-num my-1" id="kpiQ1Count">-- 本</div>
+                  <div class="text-secondary kpi-sub d-none d-sm-block">最快稳锁：IEEE T-IM (1.5–2.5月) / TCSVT</div>
+                  <div class="text-secondary kpi-sub d-sm-none text-truncate">最快：T-IM / TCSVT</div>
                 </div>
               </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
-              <div class="card">
-                <div class="card-body">
-                  <div class="d-flex align-items-center">
-                    <div class="subheader">最近截稿会议倒计时</div>
-                    <span class="ms-auto badge bg-red-lt" id="kpiNextConfName">--</span>
+            <div class="col-6 col-lg-3">
+              <div class="card kpi-card h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                  <div class="d-flex align-items-center justify-content-between gap-1">
+                    <div class="kpi-label text-truncate">最近截稿会议</div>
+                    <span class="badge bg-red-lt kpi-badge-text" id="kpiNextConfName">--</span>
                   </div>
-                  <div class="h1 mb-1 mt-1 mono-num text-danger" id="kpiNextConfDdl">--</div>
-                  <div class="text-secondary small" id="kpiNextConfSub">同步 ccfddl 与官网日期</div>
+                  <div class="kpi-value mono-num text-danger my-1" id="kpiNextConfDdl">--</div>
+                  <div class="text-secondary kpi-sub text-truncate" id="kpiNextConfSub">同步 ccfddl 与官网</div>
                 </div>
               </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
-              <div class="card">
-                <div class="card-body">
-                  <div class="d-flex align-items-center">
-                    <div class="subheader">24/7 云端巡检状态</div>
-                    <span class="ms-auto status-dot status-dot-animated status-green" id="kpiLiveDot"></span>
+            <div class="col-6 col-lg-3">
+              <div class="card kpi-card h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                  <div class="d-flex align-items-center justify-content-between gap-1">
+                    <div class="kpi-label text-truncate">24/7 云端巡检</div>
+                    <span class="status-dot status-dot-animated status-green flex-shrink-0" id="kpiLiveDot"></span>
                   </div>
-                  <div class="h1 mb-1 mt-1 mono-num" id="kpiOnline">-- / --</div>
-                  <div class="text-secondary small mono-num" id="kpiLastSync">上次巡检：加载中...</div>
+                  <div class="kpi-value mono-num my-1" id="kpiOnline">-- / --</div>
+                  <div class="text-secondary kpi-sub mono-num text-truncate" id="kpiLastSync">加载中...</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Strategic Dec 2026 Action Alert -->
-          <div class="alert alert-info bg-surface shadow-sm mb-3" role="alert">
-            <div class="d-flex align-items-start gap-3">
-              <i class="ti ti-bulb text-primary fs-2 mt-1"></i>
-              <div class="w-100">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                  <h4 class="alert-title mb-1">西电〔2025〕1号官方口径 · 2026年12月投递黄金策略</h4>
-                  <span class="badge bg-azure-lt">附件2第3条：同刊就高认定 · 严禁一稿多投</span>
+          <!-- Collapsible Strategy Brief (Collapsed by default on Mobile, Open on Desktop) -->
+          <div class="card shadow-sm mb-2 mb-md-3">
+            <button type="button" class="strategy-toggle" id="strategyToggleBtn" aria-expanded="false" aria-controls="strategyPanel" onclick="toggleStrategyPanel()">
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <i class="ti ti-bulb text-primary fs-3 flex-shrink-0"></i>
+                <div class="min-w-0">
+                  <div class="fw-semibold small text-truncate">西电〔2025〕1号口径 · 12月投递速览（最快稳锁：IEEE T-IM）</div>
+                  <div class="text-secondary d-none d-sm-block" style="font-size: 0.74rem;">点击展开/收起：双锁1类、快审宝藏刊与 CCF A vs 1区说明</div>
                 </div>
-                <div class="text-secondary small lh-base">
-                  <strong>① 铁饭碗双锁 1 类（推荐表+中科院1区）：</strong><code>IEEE T-ITS</code>（#32，自动驾驶主阵地）、<code>IEEE TCSVT</code>（#23，<strong>2–3.5月极快</strong>，年后最稳收意见）、<code>IEEE TMM</code>（#38）、<code>Pattern Recognition</code>（#60）、<code>IEEE T-GRS</code>（#27）；
-                  <strong>② 西电目录隐藏宝藏 1 类（快审超值！）：</strong><code>IEEE T-IM</code>（<strong>推荐1类表 #31，1.5–2.5月超快</strong>）与 <code>Neurocomputing</code>（<strong>推荐1类表 #58</strong>），即使中科院2区在西电依然稳拿【1类贡献度】；
-                  <strong>③ 谨慎提示：</strong><code>IEEE T-IV</code> 不在71本推荐1类固定表内（仅靠当年中科院1区且受预警降级条款影响），相比 T-ITS/TCSVT/T-IM 风险更高；<code>IEEE ITSC</code>（#84）与 <code>IEEE IV</code>（#392）属〔2023〕1号学术交流 T1/T2，不计入〔2025〕1号1/2类贡献度。
-                </div>
+              </div>
+              <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <span class="badge bg-azure-lt d-none d-md-inline-block">附件2第3条：就高认定</span>
+                <i class="ti ti-chevron-down text-secondary strategy-chevron"></i>
+              </div>
+            </button>
+            <div id="strategyPanel" class="collapse border-top">
+              <div class="card-body py-2 px-3 small text-secondary lh-base">
+                <div class="mb-1"><strong>① 审稿最快·稳锁西电1类：</strong><code>IEEE T-IM</code>（推荐1类表 #31，<strong>1.5–2.5月超快</strong>，按附件2第3条就高稳拿1类）与 <code>IEEE TCSVT</code>（推荐表 #23 + 中科院1区 + CCF B，<strong>2–3.5月极快</strong>）。</div>
+                <div class="mb-1"><strong>② 零争议双锁旗舰1类：</strong><code>IEEE T-ITS</code>（#32，自动驾驶主阵地）、<code>IEEE TMM</code>（#38）、<code>Pattern Recognition</code>（#60）、<code>IEEE T-GRS</code>（#27）。</div>
+                <div><strong>③ CCF A vs 中科院1区与风险提示：</strong>在西电〔2025〕1号中，<strong>中科院1区、CCF A 与 71本推荐1类均属【1类贡献度】</strong>；校内毕业/奖学金优先选<strong>推荐表锁死1类</strong>（无分区波动），学术求职/大厂算法岗 <strong>CCF A 顶会（CVPR/ICCV/AAAI）</strong>辨识度更高。<code>IEEE T-IV</code> 不在71本推荐表内，政策稳妥度低于双锁刊；<code>ITSC/IV</code> 属〔2023〕1号交流会议。</div>
               </div>
             </div>
           </div>
 
           <!-- Main Monitor Card -->
           <div class="card shadow-sm">
-            <div class="card-header">
-              <ul class="nav nav-tabs card-header-tabs" id="mainTabs">
-                <li class="nav-item">
-                  <a class="nav-link active" href="#" onclick="setTab('all', this); return false;">
-                    <i class="ti ti-layout-grid me-1"></i>全部目标 <span class="badge bg-secondary-lt ms-1" id="cntAll">0</span>
-                  </a>
+            <!-- Scrollable Tabs -->
+            <div class="card-header px-2 px-md-3">
+              <ul class="nav nav-tabs card-header-tabs nav-tabs-scroll w-100" id="mainTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button type="button" class="nav-link active" role="tab" aria-selected="true" onclick="setTab('all', this)">
+                    <i class="ti ti-layout-grid me-1"></i>全部 <span class="badge bg-secondary-lt ms-1" id="cntAll">0</span>
+                  </button>
                 </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="#" onclick="setTab('journal', this); return false;">
-                    <i class="ti ti-book-2 me-1"></i>12月可投期刊 <span class="badge bg-green-lt ms-1" id="cntJournal">0</span>
-                  </a>
+                <li class="nav-item" role="presentation">
+                  <button type="button" class="nav-link" role="tab" aria-selected="false" onclick="setTab('journal', this)">
+                    <i class="ti ti-book-2 me-1"></i>12月期刊 <span class="badge bg-green-lt ms-1" id="cntJournal">0</span>
+                  </button>
                 </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="#" onclick="setTab('conference', this); return false;">
-                    <i class="ti ti-calendar-event me-1"></i>顶会截稿监控 <span class="badge bg-blue-lt ms-1" id="cntConf">0</span>
-                  </a>
+                <li class="nav-item" role="presentation">
+                  <button type="button" class="nav-link" role="tab" aria-selected="false" onclick="setTab('conference', this)">
+                    <i class="ti ti-calendar-event me-1"></i>顶会截稿 <span class="badge bg-blue-lt ms-1" id="cntConf">0</span>
+                  </button>
                 </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="#" onclick="setTab('starred', this); return false;">
-                    <i class="ti ti-star-filled text-warning me-1"></i>重点关注 / 已投 <span class="badge bg-yellow-lt ms-1" id="cntStar">0</span>
-                  </a>
+                <li class="nav-item" role="presentation">
+                  <button type="button" class="nav-link" role="tab" aria-selected="false" onclick="setTab('starred', this)">
+                    <i class="ti ti-star-filled text-warning me-1"></i>关注/已投 <span class="badge bg-yellow-lt ms-1" id="cntStar">0</span>
+                  </button>
                 </li>
               </ul>
             </div>
 
-            <!-- Filter & Search Toolbar -->
-            <div class="card-body border-bottom py-2">
+            <!-- Filter Pills + Search + Sort Toolbar -->
+            <div class="card-body border-bottom py-2 px-2 px-md-3">
               <div class="row g-2 align-items-center">
-                <div class="col-md-8 d-flex flex-wrap gap-1 align-items-center">
-                  <span class="text-secondary small me-1">快速筛选：</span>
-                  <span class="badge filter-pill bg-primary text-white" data-tag="all" onclick="setTag('all', this)">全部</span>
-                  <span class="badge filter-pill bg-secondary-lt" data-tag="xd1" onclick="setTag('xd1', this)">西电 1 类贡献度</span>
-                  <span class="badge filter-pill bg-secondary-lt" data-tag="xdlock" onclick="setTag('xdlock', this)">西电推荐表锁死1类</span>
-                  <span class="badge filter-pill bg-secondary-lt" data-tag="q1" onclick="setTag('q1', this)">中科院 1区 Top</span>
-                  <span class="badge filter-pill bg-secondary-lt" data-tag="fast" onclick="setTag('fast', this)">12月投·年后快审</span>
-                  <span class="badge filter-pill bg-secondary-lt" data-tag="xdt1" onclick="setTag('xdt1', this)">西电交流 T1</span>
-                  <span class="badge filter-pill bg-secondary-lt" data-tag="eu" onclick="setTag('eu', this)">欧洲会议</span>
+                <div class="col-12 col-lg-7">
+                  <div class="scroll-strip filter-strip" role="group" aria-label="快捷筛选标签">
+                    <button type="button" class="filter-chip active" data-tag="all" aria-pressed="true" onclick="setTag('all', this)">全部</button>
+                    <button type="button" class="filter-chip" data-tag="xd1" aria-pressed="false" onclick="setTag('xd1', this)">西电 1 类</button>
+                    <button type="button" class="filter-chip" data-tag="xdlock" aria-pressed="false" onclick="setTag('xdlock', this)">推荐表锁死1类</button>
+                    <button type="button" class="filter-chip" data-tag="fast" aria-pressed="false" onclick="setTag('fast', this)">12月投·快审</button>
+                    <button type="button" class="filter-chip" data-tag="q1" aria-pressed="false" onclick="setTag('q1', this)">中科院 1区</button>
+                    <button type="button" class="filter-chip" data-tag="ccfa" aria-pressed="false" onclick="setTag('ccfa', this)">CCF A</button>
+                    <button type="button" class="filter-chip" data-tag="xdt1" aria-pressed="false" onclick="setTag('xdt1', this)">交流 T1</button>
+                    <button type="button" class="filter-chip" data-tag="eu" aria-pressed="false" onclick="setTag('eu', this)">欧洲会议</button>
+                  </div>
                 </div>
-                <div class="col-md-4">
-                  <div class="input-icon">
-                    <span class="input-icon-addon"><i class="ti ti-search"></i></span>
-                    <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="搜索期刊/会议名、ISSN、地点或备注..." oninput="renderTable()" />
+                <div class="col-12 col-lg-5">
+                  <div class="d-flex gap-2">
+                    <div class="input-icon flex-grow-1">
+                      <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+                      <input type="search" id="searchInput" aria-label="搜索期刊或会议" class="form-control form-control-sm" placeholder="搜名称、ISSN、地点或备注..." oninput="renderViews()" />
+                    </div>
+                    <select id="sortSelect" aria-label="排序方式" class="form-select form-select-sm flex-shrink-0" style="width: auto; max-width: 148px;" onchange="renderViews()">
+                      <option value="default">默认推荐序</option>
+                      <option value="speed">按审稿最快</option>
+                      <option value="deadline">按截稿最近</option>
+                      <option value="impact">按均引高→低</option>
+                    </select>
                   </div>
                 </div>
               </div>
+              <div class="d-flex align-items-center justify-content-between mt-2 small text-secondary">
+                <span id="resultCountText">正在同步数据...</span>
+                <button type="button" id="btnClearFilters" class="btn btn-link btn-sm p-0 text-decoration-none d-none" onclick="resetFilters()">重置筛选</button>
+              </div>
             </div>
 
-            <!-- Responsive Data Table -->
-            <div class="table-responsive">
+            <!-- Desktop Table View (>= 992px) -->
+            <div class="table-responsive d-none d-lg-block">
               <table class="table table-vcenter card-table table-hover table-sticky mb-0">
                 <thead>
                   <tr>
-                    <th style="width: 24%;">期刊 / 会议</th>
-                    <th style="width: 17%;">西电官方定级 / 分区</th>
-                    <th style="width: 17%;">截稿倒计时 / 周期</th>
-                    <th style="width: 20%;">实时探测 · OpenAlex / ccfddl</th>
+                    <th style="width: 26%;">期刊 / 会议</th>
+                    <th style="width: 17%;">西电定级 / 分区</th>
+                    <th style="width: 16%;">截稿倒计时 / 周期</th>
+                    <th style="width: 19%;">实时探测 · OpenAlex / ccfddl</th>
                     <th style="width: 12%;">我的状态</th>
                     <th style="width: 10%;" class="text-end">直达操作</th>
                   </tr>
                 </thead>
                 <tbody id="venueTbody">
-                  <tr><td colspan="6" class="text-center py-5 text-secondary">正在加载实时数据...</td></tr>
+                  <tr>
+                    <td colspan="6" class="py-4 px-3">
+                      <div class="skel-bar mb-2" style="width: 70%;"></div>
+                      <div class="skel-bar mb-2" style="width: 90%;"></div>
+                      <div class="skel-bar" style="width: 55%;"></div>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
 
-            <div class="card-footer d-flex flex-wrap align-items-center justify-content-between text-secondary small">
-              <div>数据源：GitHub Actions 每 6 小时自动全网官网巡检 + <strong>OpenAlex API</strong>（近2年均引与 h-index）+ <strong>ccfddl</strong> 实时截稿库</div>
-              <div class="mono-num" id="footerModeInfo">双模运行：GitHub Pages 24/7 + 本地服务</div>
+            <!-- Mobile & Tablet Card View (< 992px) -->
+            <div class="d-lg-none p-2 p-sm-3">
+              <div id="venueCards" class="d-flex flex-column gap-2">
+                <div class="venue-card">
+                  <div class="skel-bar mb-2" style="width: 55%;"></div>
+                  <div class="skel-bar mb-2" style="width: 85%;"></div>
+                  <div class="skel-bar" style="width: 40%;"></div>
+                </div>
+                <div class="venue-card">
+                  <div class="skel-bar mb-2" style="width: 65%;"></div>
+                  <div class="skel-bar mb-2" style="width: 80%;"></div>
+                  <div class="skel-bar" style="width: 45%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2 text-secondary small px-2 px-md-3">
+              <div>数据源：GitHub Actions 每 6h 自动全网巡检 + <strong>OpenAlex</strong> + <strong>ccfddl</strong></div>
+              <div class="mono-num" id="footerModeInfo">GitHub Pages 24/7</div>
             </div>
           </div>
 
         </div>
       </div>
-    </div>
+    </main>
   </div>
 
+  <!-- Back to top button -->
+  <button id="btnTop" type="button" class="btn btn-primary" aria-label="返回顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <i class="ti ti-arrow-up"></i>
+  </button>
+
   <!-- Toast Notice -->
-  <div id="toastBox"></div>
+  <div id="toastBox" aria-live="polite"></div>
 
   <!-- Detail & Edit Modal -->
-  <div class="modal modal-blur fade" id="detailModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+  <div class="modal modal-blur fade" id="detailModal" tabindex="-1" aria-labelledby="mTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <div>
-            <h5 class="modal-title mb-0" id="mTitle">--</h5>
-            <div class="text-secondary small" id="mFullName">--</div>
+          <div class="min-w-0 pe-2">
+            <h5 class="modal-title mb-0 text-truncate" id="mTitle">--</h5>
+            <div class="text-secondary small text-truncate" id="mFullName">--</div>
           </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
         </div>
         <div class="modal-body">
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <div class="card card-sm bg-body-tertiary">
+          <div class="row g-2 g-md-3 mb-3">
+            <div class="col-12 col-md-6">
+              <div class="card card-sm bg-body-tertiary h-100">
                 <div class="card-body">
                   <div class="subheader mb-1">实时官网探针</div>
                   <div id="mProbeInfo" class="small">--</div>
                 </div>
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="card card-sm bg-body-tertiary">
+            <div class="col-12 col-md-6">
+              <div class="card card-sm bg-body-tertiary h-100">
                 <div class="card-body">
                   <div class="subheader mb-1" id="mFeedTitle">学术热度 / ccfddl 同步</div>
                   <div id="mFeedInfo" class="small">--</div>
@@ -274,13 +565,13 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-bold small">投稿策略建议与模板要求</label>
+            <div class="form-label fw-bold small mb-1">投稿策略建议与模板要求</div>
             <div class="p-2 rounded border small" id="mStrategy">--</div>
           </div>
 
           <div class="row g-2 mb-3">
-            <div class="col-md-4">
-              <label class="form-label small">我的进度状态</label>
+            <div class="col-12 col-sm-4">
+              <label for="mStatus" class="form-label small mb-1">我的进度状态</label>
               <select id="mStatus" class="form-select form-select-sm">
                 <option value="重点备选">⭐ 重点备选</option>
                 <option value="待评估">待评估</option>
@@ -293,8 +584,8 @@
                 <option value="已截止">已截止</option>
               </select>
             </div>
-            <div class="col-md-4">
-              <label class="form-label small">优先级</label>
+            <div class="col-6 col-sm-4">
+              <label for="mPriority" class="form-label small mb-1">优先级</label>
               <select id="mPriority" class="form-select form-select-sm">
                 <option value="S">S · 核心主攻</option>
                 <option value="A">A · 优先备选</option>
@@ -302,30 +593,30 @@
                 <option value="C">C · 观察/已截</option>
               </select>
             </div>
-            <div class="col-md-4">
-              <label class="form-label small">截稿日期 (YYYY-MM-DD，期刊留空)</label>
-              <input type="text" id="mDeadline" class="form-control form-control-sm mono-num" placeholder="如 2027-03-05" />
+            <div class="col-6 col-sm-4">
+              <label for="mDeadline" class="form-label small mb-1">截稿日期</label>
+              <input type="text" id="mDeadline" class="form-control form-control-sm mono-num" placeholder="YYYY-MM-DD" />
             </div>
           </div>
 
           <div class="mb-2">
-            <label class="form-label small">我的个人笔记（自动持久保存）</label>
+            <label for="mNote" class="form-label small mb-1">我的个人笔记（自动持久保存）</label>
             <textarea id="mNote" class="form-control form-control-sm" rows="3"></textarea>
           </div>
         </div>
-        <div class="modal-footer justify-content-between">
-          <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary btn-sm" onclick="refreshSingleFromModal()">
-              <i class="ti ti-refresh me-1"></i>单独实时刷新
+        <div class="modal-footer justify-content-between flex-wrap gap-2">
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm touch-btn" onclick="refreshSingleFromModal()">
+              <i class="ti ti-refresh me-1"></i>刷新此项
             </button>
-            <button id="mDeleteBtn" class="btn btn-outline-danger btn-sm d-none" onclick="deleteCurrentVenue()">
-              <i class="ti ti-trash me-1"></i>删除此自定义项
+            <button id="mDeleteBtn" type="button" class="btn btn-outline-danger btn-sm touch-btn d-none" onclick="deleteCurrentVenue()">
+              <i class="ti ti-trash me-1"></i>删除
             </button>
           </div>
-          <div class="d-flex gap-2">
-            <a id="mWebLink" class="btn btn-outline-secondary btn-sm" target="_blank"><i class="ti ti-world me-1"></i>打开官网</a>
-            <a id="mSubLink" class="btn btn-success btn-sm" target="_blank"><i class="ti ti-send me-1"></i>直达投稿系统</a>
-            <button class="btn btn-primary btn-sm" onclick="saveModalChanges()">保存修改</button>
+          <div class="d-flex flex-wrap gap-2 ms-auto">
+            <a id="mWebLink" class="btn btn-outline-secondary btn-sm touch-btn" target="_blank" rel="noopener"><i class="ti ti-world me-1"></i>官网</a>
+            <a id="mSubLink" class="btn btn-success btn-sm touch-btn" target="_blank" rel="noopener"><i class="ti ti-send me-1"></i>投稿系统</a>
+            <button type="button" class="btn btn-primary btn-sm touch-btn" onclick="saveModalChanges()">保存修改</button>
           </div>
         </div>
       </div>
@@ -333,63 +624,63 @@
   </div>
 
   <!-- Add Custom Venue Modal -->
-  <div class="modal modal-blur fade" id="addModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
+  <div class="modal modal-blur fade" id="addModal" tabindex="-1" aria-labelledby="addModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">新增自定义监控期刊 / 会议</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <h5 class="modal-title" id="addModalTitle">新增自定义监控期刊 / 会议</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
         </div>
         <div class="modal-body">
           <div class="row g-2">
-            <div class="col-md-6">
-              <label class="form-label small">简称 *</label>
+            <div class="col-6">
+              <label for="aName" class="form-label small mb-1">简称 *</label>
               <input id="aName" class="form-control form-control-sm" placeholder="如 IEEE T-RO" />
             </div>
-            <div class="col-md-6">
-              <label class="form-label small">类型</label>
+            <div class="col-6">
+              <label for="aKind" class="form-label small mb-1">类型</label>
               <select id="aKind" class="form-select form-select-sm">
                 <option value="journal">期刊 (Journal)</option>
                 <option value="conference">会议 (Conference)</option>
               </select>
             </div>
             <div class="col-12">
-              <label class="form-label small">英文全称</label>
+              <label for="aFull" class="form-label small mb-1">英文全称</label>
               <input id="aFull" class="form-control form-control-sm" placeholder="IEEE Transactions on Robotics" />
             </div>
-            <div class="col-md-6">
-              <label class="form-label small">西电定级 / 分区</label>
+            <div class="col-6">
+              <label for="aCas" class="form-label small mb-1">西电定级 / 分区</label>
               <input id="aCas" class="form-control form-control-sm" placeholder="中科院 1区 Top" />
             </div>
-            <div class="col-md-6">
-              <label class="form-label small">CCF 等级</label>
+            <div class="col-6">
+              <label for="aCcf" class="form-label small mb-1">CCF 等级</label>
               <input id="aCcf" class="form-control form-control-sm" placeholder="CCF A / 非CCF" />
             </div>
-            <div class="col-md-6">
-              <label class="form-label small">ISSN (期刊填，用于 OpenAlex 实时抓取)</label>
+            <div class="col-6">
+              <label for="aIssn" class="form-label small mb-1">ISSN (期刊填)</label>
               <input id="aIssn" class="form-control form-control-sm mono-num" placeholder="如 1552-3098" />
             </div>
-            <div class="col-md-6">
-              <label class="form-label small">截稿日期 (会议填 YYYY-MM-DD)</label>
-              <input id="aDdl" class="form-control form-control-sm mono-num" placeholder="如 2027-04-15" />
+            <div class="col-6">
+              <label for="aDdl" class="form-label small mb-1">截稿日期 (会议填)</label>
+              <input id="aDdl" class="form-control form-control-sm mono-num" placeholder="YYYY-MM-DD" />
             </div>
             <div class="col-12">
-              <label class="form-label small">官网 / CFP 监控链接 *</label>
+              <label for="aWeb" class="form-label small mb-1">官网 / CFP 链接 *</label>
               <input id="aWeb" class="form-control form-control-sm" placeholder="https://..." />
             </div>
             <div class="col-12">
-              <label class="form-label small">投稿系统直链</label>
+              <label for="aSub" class="form-label small mb-1">投稿系统直链</label>
               <input id="aSub" class="form-control form-control-sm" placeholder="https://mc.manuscriptcentral.com/..." />
             </div>
             <div class="col-12">
-              <label class="form-label small">备注</label>
+              <label for="aNote" class="form-label small mb-1">备注</label>
               <input id="aNote" class="form-control form-control-sm" placeholder="适配理由或注意事项" />
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
-          <button class="btn btn-primary btn-sm" onclick="submitAddVenue()">添加并立即刷新</button>
+          <button type="button" class="btn btn-secondary btn-sm touch-btn" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-primary btn-sm touch-btn" onclick="submitAddVenue()">添加并立即刷新</button>
         </div>
       </div>
     </div>
@@ -398,6 +689,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta21/dist/js/tabler.min.js"></script>
   <script>
     const LS_KEY = 'venue_radar_overrides_v2';
+    const STRATEGY_KEY = 'venue_radar_strategy_open';
     let IS_LOCAL_API = false;
     let STATE = { meta: {}, venues: [], probes: {}, last_full_refresh: null };
     let BASE_VENUES = [];
@@ -405,23 +697,53 @@
     let CURRENT_TAG = 'all';
     let MODAL_VID = null;
 
+    const STATUS_OPTS = ['重点备选', '待评估', '排版准备中', '已投稿 Under Review', 'Major Revision', 'Minor Revision', '已录用', '远期储备', '已截止'];
+    const PRIO_COLORS = { S: 'bg-red-lt', A: 'bg-azure-lt', B: 'bg-secondary-lt', C: 'bg-muted-lt' };
+
     function showToast(msg, type = 'primary') {
       const box = document.getElementById('toastBox');
       const el = document.createElement('div');
-      el.className = `alert alert-${type} shadow-sm mb-2 py-2 px-3 small`;
-      el.innerHTML = `<div class="d-flex align-items-center justify-content-between gap-2"><span>${esc(msg)}</span><button type="button" class="btn-close btn-sm" onclick="this.closest('.alert').remove()"></button></div>`;
+      el.className = `alert alert-${type} shadow mb-2 py-2 px-3 small`;
+      el.innerHTML = `<div class="d-flex align-items-center justify-content-between gap-2"><span>${esc(msg)}</span><button type="button" class="btn-close btn-sm" aria-label="关闭通知" onclick="this.closest('.alert').remove()"></button></div>`;
       box.appendChild(el);
       setTimeout(() => el.remove(), 4500);
     }
 
-    function toggleTheme() {
-      const html = document.documentElement;
-      const dark = html.getAttribute('data-bs-theme') === 'dark';
-      html.setAttribute('data-bs-theme', dark ? 'light' : 'dark');
-      document.getElementById('themeIcon').className = dark ? 'ti ti-moon' : 'ti ti-sun';
-      localStorage.setItem('venue_radar_theme', dark ? 'light' : 'dark');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-bs-theme', theme);
+      const cls = theme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+      document.getElementById('themeIcon').className = cls;
+      document.getElementById('themeIconMob').className = cls;
+      localStorage.setItem('venue_radar_theme', theme);
     }
-    if (localStorage.getItem('venue_radar_theme') === 'dark') toggleTheme();
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-bs-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+    if (localStorage.getItem('venue_radar_theme') === 'dark') applyTheme('dark');
+
+    function initStrategyPanel() {
+      const saved = localStorage.getItem(STRATEGY_KEY);
+      const shouldOpen = saved !== null ? saved === '1' : window.innerWidth >= 992;
+      const panel = document.getElementById('strategyPanel');
+      const btn = document.getElementById('strategyToggleBtn');
+      if (shouldOpen) {
+        panel.classList.add('show');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+    function toggleStrategyPanel() {
+      const panel = document.getElementById('strategyPanel');
+      const btn = document.getElementById('strategyToggleBtn');
+      const isOpen = panel.classList.toggle('show');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      localStorage.setItem(STRATEGY_KEY, isOpen ? '1' : '0');
+    }
+    initStrategyPanel();
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('btnTop').classList.toggle('show', window.scrollY > 360);
+    }, { passive: true });
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -436,10 +758,9 @@
     function applyOverridesToVenues(baseList) {
       const ov = getOverrides();
       const delSet = new Set(ov.deleted || []);
-      const merged = [...(ov.custom || []), ...baseList]
+      return [...(ov.custom || []), ...baseList]
         .filter(v => !delSet.has(v.id))
         .map(v => Object.assign({}, v, (ov.patches || {})[v.id] || {}));
-      return merged;
     }
 
     function detectGitHubRepoUrl() {
@@ -463,16 +784,29 @@
       if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) return null;
       const target = new Date(dateStr.slice(0, 10) + 'T23:59:59');
       const diff = target.getTime() - Date.now();
-      if (diff <= 0) return { text: '已截稿', cls: 'text-secondary', days: -1 };
+      if (diff <= 0) return { text: '已截稿', short: '已截稿', cls: 'text-secondary', days: -1 };
       const d = Math.floor(diff / 86400000);
       const h = Math.floor((diff % 86400000) / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       const cls = d <= 30 ? 'countdown-urgent' : (d <= 90 ? 'countdown-soon' : 'countdown-ok');
-      return { text: `${d}天 ${String(h).padStart(2,'0')}时 ${String(m).padStart(2,'0')}分`, cls, days: d };
+      return {
+        text: `${d}天 ${String(h).padStart(2,'0')}时 ${String(m).padStart(2,'0')}分`,
+        short: `${d}天 ${String(h).padStart(2,'0')}时`,
+        cls,
+        days: d,
+      };
+    }
+
+    function parseReviewMonths(v) {
+      if (v.kind !== 'journal') return 99;
+      const s = String(v.review_cycle || '');
+      const m = s.match(/(\d+(?:\.\d+)?)\s*[–\-~]\s*(\d+(?:\.\d+)?)/);
+      if (m) return (parseFloat(m[1]) + parseFloat(m[2])) / 2;
+      const m1 = s.match(/(\d+(?:\.\d+)?)/);
+      return m1 ? parseFloat(m1[1]) : 12;
     }
 
     async function fetchState() {
-      // Detect local backend only when served from localhost / 127.0.0.1
       const isLocalHost = ['127.0.0.1', 'localhost'].includes(location.hostname);
       if (isLocalHost) {
         try {
@@ -480,46 +814,55 @@
           if (r.ok) {
             IS_LOCAL_API = true;
             STATE = await r.json();
-            document.getElementById('modeBadge').textContent = '本地实时探针模式';
-            document.getElementById('modeBadge').className = 'badge bg-green-lt';
-            document.getElementById('footerModeInfo').textContent = '本地持久保存：venues_data.json · 端口 8765';
+            document.getElementById('modeBadge').textContent = '本地实时模式';
+            document.getElementById('modeBadge').className = 'badge bg-green-lt d-none d-sm-inline-block';
+            document.getElementById('modeBadgeMob').textContent = '本地实时探针 · :8765';
+            document.getElementById('footerModeInfo').textContent = '本地持久保存：venues_data.json';
             updateKPIs();
-            renderTable();
+            renderViews();
             if (MODAL_VID) fillModal(MODAL_VID);
             return;
           }
         } catch {}
       }
 
-      // GitHub Pages / Static Cloud Mode (24/7 zero-server!)
       IS_LOCAL_API = false;
       const ts = Date.now();
-      const [rData, rCache] = await Promise.all([
-        fetch(`./venues_data.json?t=${ts}`),
-        fetch(`./live_cache.json?t=${ts}`).catch(() => null),
-      ]);
-      const dataObj = await rData.json();
-      const cacheObj = (rCache && rCache.ok) ? await rCache.json() : { last_full_refresh: null, probes: {} };
-      BASE_VENUES = dataObj.venues || [];
-      STATE = {
-        meta: dataObj.meta || {},
-        venues: applyOverridesToVenues(BASE_VENUES),
-        probes: cacheObj.probes || {},
-        last_full_refresh: cacheObj.last_full_refresh || null,
-      };
-      document.getElementById('modeBadge').textContent = 'GitHub Pages 24/7 云端模式';
-      document.getElementById('modeBadge').className = 'badge bg-purple-lt';
-      document.getElementById('footerModeInfo').textContent = '云端每 6h 自动更新 · 个人状态自动保存在本机浏览器';
+      try {
+        const [rData, rCache] = await Promise.all([
+          fetch(`./venues_data.json?t=${ts}`),
+          fetch(`./live_cache.json?t=${ts}`).catch(() => null),
+        ]);
+        if (!rData.ok) throw new Error('venues_data.json 加载失败');
+        const dataObj = await rData.json();
+        const cacheObj = (rCache && rCache.ok) ? await rCache.json() : { last_full_refresh: null, probes: {} };
+        BASE_VENUES = dataObj.venues || [];
+        STATE = {
+          meta: dataObj.meta || {},
+          venues: applyOverridesToVenues(BASE_VENUES),
+          probes: cacheObj.probes || {},
+          last_full_refresh: cacheObj.last_full_refresh || null,
+        };
+        document.getElementById('modeBadge').textContent = '24/7 云端模式';
+        document.getElementById('modeBadge').className = 'badge bg-azure-lt d-none d-sm-inline-block';
+        document.getElementById('modeBadgeMob').textContent = 'GitHub Pages 24/7 云端';
+        document.getElementById('footerModeInfo').textContent = '云端每 6h 更新 · 个人状态存本地浏览器';
 
-      const ghUrl = detectGitHubRepoUrl();
-      if (ghUrl) {
-        const a = document.getElementById('btnActions');
-        a.href = ghUrl;
-        a.classList.remove('d-none');
+        const ghUrl = detectGitHubRepoUrl();
+        if (ghUrl) {
+          ['btnActions', 'btnActionsMob'].forEach(id => {
+            const a = document.getElementById(id);
+            a.href = ghUrl;
+            a.classList.remove('d-none');
+          });
+        }
+        updateKPIs();
+        renderViews();
+        if (MODAL_VID) fillModal(MODAL_VID);
+      } catch (err) {
+        document.getElementById('venueTbody').innerHTML = `<tr><td colspan="6" class="text-center py-5 text-danger">数据加载失败：${esc(err.message)}</td></tr>`;
+        document.getElementById('venueCards').innerHTML = `<div class="venue-card text-center py-4 text-danger">数据加载失败：${esc(err.message)}</div>`;
       }
-      updateKPIs();
-      renderTable();
-      if (MODAL_VID) fillModal(MODAL_VID);
     }
 
     function updateKPIs() {
@@ -540,7 +883,7 @@
       if (upcoming.length > 0) {
         const top = upcoming[0];
         document.getElementById('kpiNextConfName').textContent = top.v.name;
-        document.getElementById('kpiNextConfDdl').textContent = top.cd.text;
+        document.getElementById('kpiNextConfDdl').textContent = window.innerWidth < 576 ? top.cd.short : top.cd.text;
         document.getElementById('kpiNextConfSub').textContent = `${top.v.ccf} · ${top.v.deadline_label}`;
       }
 
@@ -550,9 +893,9 @@
         return p && (p.health === 'online' || p.health === 'protected');
       }).length;
       document.getElementById('kpiOnline').textContent = `${alive} / ${total}`;
-      document.getElementById('kpiLastSync').textContent = STATE.last_full_refresh
-        ? `上次巡检：${STATE.last_full_refresh}`
-        : '点击“立即实时刷新”同步数据';
+      const rawTs = STATE.last_full_refresh || '';
+      const shortTs = rawTs.replace(/^20\d\d-/, '').replace(' (UTC+8)', '');
+      document.getElementById('kpiLastSync').textContent = rawTs ? `巡检 ${shortTs}` : '点击刷新同步';
 
       document.getElementById('cntAll').textContent = total;
       document.getElementById('cntJournal').textContent = venues.filter(v => v.kind === 'journal').length;
@@ -562,20 +905,40 @@
 
     function setTab(tab, el) {
       CURRENT_TAB = tab;
-      document.querySelectorAll('#mainTabs .nav-link').forEach(a => a.classList.remove('active'));
+      document.querySelectorAll('#mainTabs .nav-link').forEach(a => {
+        a.classList.remove('active');
+        a.setAttribute('aria-selected', 'false');
+      });
       el.classList.add('active');
-      renderTable();
+      el.setAttribute('aria-selected', 'true');
+      renderViews();
     }
 
     function setTag(tag, el) {
       CURRENT_TAG = tag;
-      document.querySelectorAll('.filter-pill').forEach(b => {
-        b.classList.remove('bg-primary', 'text-white');
-        b.classList.add('bg-secondary-lt');
+      document.querySelectorAll('.filter-chip').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
       });
-      el.classList.remove('bg-secondary-lt');
-      el.classList.add('bg-primary', 'text-white');
-      renderTable();
+      el.classList.add('active');
+      el.setAttribute('aria-pressed', 'true');
+      renderViews();
+    }
+
+    function resetFilters() {
+      CURRENT_TAB = 'all';
+      CURRENT_TAG = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'default';
+      document.querySelectorAll('#mainTabs .nav-link').forEach((a, i) => {
+        a.classList.toggle('active', i === 0);
+        a.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      });
+      document.querySelectorAll('.filter-chip').forEach((b, i) => {
+        b.classList.toggle('active', i === 0);
+        b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      });
+      renderViews();
     }
 
     function statusBadgeClass(st) {
@@ -587,10 +950,12 @@
       return '';
     }
 
-    function renderTable() {
+    function getFilteredAndSorted() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const sortMode = document.getElementById('sortSelect').value || 'default';
       const probes = STATE.probes || {};
-      const list = (STATE.venues || []).filter(v => {
+
+      let list = (STATE.venues || []).filter(v => {
         if (CURRENT_TAB === 'journal' && v.kind !== 'journal') return false;
         if (CURRENT_TAB === 'conference' && v.kind !== 'conference') return false;
         if (CURRENT_TAB === 'starred' && !v.starred && !(v.user_status || '').includes('已投')) return false;
@@ -598,6 +963,7 @@
         if (CURRENT_TAG === 'xd1' && v.xidian_class !== '1类') return false;
         if (CURRENT_TAG === 'xdlock' && !v.xidian_locked_1) return false;
         if (CURRENT_TAG === 'q1' && !(v.cas_tier || '').includes('1区')) return false;
+        if (CURRENT_TAG === 'ccfa' && !(v.ccf || '').toUpperCase().includes('CCF A')) return false;
         if (CURRENT_TAG === 'xdt1' && v.xidian_conf_tier !== 'T1') return false;
         if (CURRENT_TAG === 'fast' && !v.dec_fast_cny) return false;
         if (CURRENT_TAG === 'eu' && !v.is_europe) return false;
@@ -609,20 +975,83 @@
         return true;
       });
 
+      if (sortMode === 'speed') {
+        list = [...list].sort((a, b) => parseReviewMonths(a) - parseReviewMonths(b));
+      } else if (sortMode === 'deadline') {
+        list = [...list].sort((a, b) => {
+          const da = calcDaysLeft(a.deadline);
+          const db = calcDaysLeft(b.deadline);
+          const va = da === null || da < 0 ? 99999 : da;
+          const vb = db === null || db < 0 ? 99999 : db;
+          return va - vb;
+        });
+      } else if (sortMode === 'impact') {
+        list = [...list].sort((a, b) => {
+          const ia = ((probes[a.id] || {}).openalex || {}).openalex_2yr_citedness || 0;
+          const ib = ((probes[b.id] || {}).openalex || {}).openalex_2yr_citedness || 0;
+          return ib - ia;
+        });
+      }
+      return list;
+    }
+
+    function buildProbeBits(p) {
+      if (!p) return { dot: '<span class="status-dot status-secondary me-1"></span>', label: '待巡检', ms: '', badges: '<span class="text-secondary small">待刷新</span>' };
+      const dot = p.health === 'online'
+        ? '<span class="status-dot status-green me-1"></span>'
+        : (p.health === 'protected'
+          ? '<span class="status-dot status-yellow me-1"></span>'
+          : '<span class="status-dot status-red me-1"></span>');
+      const subLines = [];
+      if (p.openalex) {
+        const oa = p.openalex;
+        if (oa.openalex_2yr_citedness) subLines.push(`<span class="badge bg-purple-lt mono-num">均引≈${oa.openalex_2yr_citedness}</span>`);
+        if (oa.openalex_h_index) subLines.push(`<span class="badge bg-azure-lt mono-num">h=${oa.openalex_h_index}</span>`);
+      }
+      if (p.ccfddl && p.ccfddl.deadline) {
+        subLines.push(`<span class="badge bg-indigo-lt mono-num">ccfddl ${esc(p.ccfddl.year)}·${esc(String(p.ccfddl.deadline).slice(0,10))}</span>`);
+      }
+      if (p.signals && p.signals.length > 0 && subLines.length < 2) {
+        subLines.push(`<span class="signal-chip" title="${esc(p.signals[0])}">${esc(p.signals[0])}</span>`);
+      }
+      return {
+        dot,
+        label: p.health_label || '云端已巡检',
+        ms: p.latency_ms ? `${p.latency_ms}ms` : '',
+        badges: subLines.join('') || '<span class="text-secondary small">官网可达</span>',
+      };
+    }
+
+    function renderViews() {
+      const list = getFilteredAndSorted();
+      const total = (STATE.venues || []).length;
+      const hasFilter = CURRENT_TAB !== 'all' || CURRENT_TAG !== 'all' || (document.getElementById('searchInput').value || '').trim() !== '' || document.getElementById('sortSelect').value !== 'default';
+      document.getElementById('resultCountText').textContent = `当前显示 ${list.length} / ${total} 个目标`;
+      document.getElementById('btnClearFilters').classList.toggle('d-none', !hasFilter);
+
+      renderDesktopTable(list);
+      renderMobileCards(list);
+    }
+
+    function renderDesktopTable(list) {
       const tbody = document.getElementById('venueTbody');
+      const probes = STATE.probes || {};
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-secondary">当前筛选条件下暂无匹配期刊或会议</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-secondary">
+          <div class="mb-2"><i class="ti ti-filter-off fs-1 text-muted"></i></div>
+          <div class="mb-2">当前筛选条件下暂无匹配期刊或会议</div>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="resetFilters()">恢复全部显示</button>
+        </td></tr>`;
         return;
       }
 
-      const prioColors = { S: 'bg-red-lt', A: 'bg-azure-lt', B: 'bg-secondary-lt', C: 'bg-muted-lt' };
-      const statusOpts = ['重点备选', '待评估', '排版准备中', '已投稿 Under Review', 'Major Revision', 'Minor Revision', '已录用', '远期储备', '已截止'];
-
       tbody.innerHTML = list.map(v => {
         const p = probes[v.id] || null;
+        const pb = buildProbeBits(p);
         const kindBadge = v.kind === 'journal' ? '<span class="badge bg-green-lt">期刊</span>' : '<span class="badge bg-blue-lt">会议</span>';
-        const prioBadge = `<span class="badge ${prioColors[v.priority] || 'bg-secondary-lt'}">${esc(v.priority)}</span>`;
+        const prioBadge = `<span class="badge ${PRIO_COLORS[v.priority] || 'bg-secondary-lt'}">${esc(v.priority)}</span>`;
         const fastBadge = v.dec_fast_cny ? '<span class="badge bg-orange-lt">年前可投</span>' : '';
+        const tierCls = v.xidian_class === '1类' ? 'bg-red text-white' : (v.xidian_class === '2类' ? 'bg-azure-lt' : 'bg-secondary-lt');
 
         let timeHtml = '';
         if (v.kind === 'journal') {
@@ -634,34 +1063,9 @@
           timeHtml = `${cdHtml}<div class="text-secondary small">${esc(v.deadline_label)}</div>`;
         }
 
-        let liveHtml = '<span class="text-secondary small">待巡检</span>';
-        if (p) {
-          const dot = p.health === 'online'
-            ? '<span class="status-dot status-green me-1"></span>'
-            : (p.health === 'protected'
-              ? '<span class="status-dot status-yellow me-1"></span>'
-              : '<span class="status-dot status-red me-1"></span>');
-          const subLines = [];
-          if (p.openalex) {
-            const oa = p.openalex;
-            if (oa.openalex_2yr_citedness) subLines.push(`<span class="badge bg-purple-lt mono-num">均引≈${oa.openalex_2yr_citedness}</span>`);
-            if (oa.openalex_h_index) subLines.push(`<span class="badge bg-azure-lt mono-num">h=${oa.openalex_h_index}</span>`);
-          }
-          if (p.ccfddl && p.ccfddl.deadline) {
-            subLines.push(`<span class="badge bg-indigo-lt mono-num">ccfddl: ${esc(p.ccfddl.year)} · ${esc(String(p.ccfddl.deadline).slice(0,10))}</span>`);
-          }
-          if (p.signals && p.signals.length > 0 && subLines.length < 2) {
-            subLines.push(`<span class="signal-chip" title="${esc(p.signals[0])}">${esc(p.signals[0])}</span>`);
-          }
-          liveHtml = `
-            <div class="small mb-1">${dot}<span>${esc(p.health_label || '云端已巡检')}</span> ${p.latency_ms ? `<span class="text-secondary mono-num">${p.latency_ms}ms</span>` : ''}</div>
-            <div class="d-flex flex-wrap gap-1">${subLines.join('') || '<span class="text-secondary small">官网可达 · 点详情查看</span>'}</div>
-          `;
-        }
-
         const selHtml = `
-          <select class="form-select form-select-sm status-select ${statusBadgeClass(v.user_status || '')}" onchange="quickUpdate('${v.id}', {user_status: this.value})">
-            ${statusOpts.map(s => `<option value="${s}" ${v.user_status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          <select aria-label="${esc(v.name)} 投稿状态" class="form-select form-select-sm status-select ${statusBadgeClass(v.user_status || '')}" onchange="quickUpdate('${v.id}', {user_status: this.value})">
+            ${STATUS_OPTS.map(s => `<option value="${s}" ${v.user_status === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
         `;
 
@@ -669,35 +1073,117 @@
           <tr>
             <td>
               <div class="d-flex align-items-start gap-2">
-                <button class="star-btn ${v.starred ? 'active' : ''}" onclick="quickUpdate('${v.id}', {starred: ${!v.starred}})" title="星标关注">
+                <button type="button" class="star-btn ${v.starred ? 'active' : ''}" onclick="quickUpdate('${v.id}', {starred: ${!v.starred}})" aria-label="切换星标" title="星标关注">
                   <i class="ti ${v.starred ? 'ti-star-filled' : 'ti-star'}"></i>
                 </button>
-                <div>
+                <div class="min-w-0">
                   <div class="d-flex align-items-center gap-1 flex-wrap">
-                    <a href="#" class="venue-title" onclick="openModal('${v.id}'); return false;">${esc(v.name)}</a>
+                    <button type="button" class="venue-title" onclick="openModal('${v.id}')">${esc(v.name)}</button>
                     ${prioBadge} ${kindBadge} ${fastBadge}
                   </div>
-                  <div class="text-secondary small text-truncate" style="max-width: 290px;" title="${esc(v.user_note)}">${esc(v.user_note)}</div>
+                  <div class="text-secondary small text-truncate" style="max-width: 300px;" title="${esc(v.user_note)}">${esc(v.user_note)}</div>
                 </div>
               </div>
             </td>
             <td>
-              <div class="mb-1">
-                <span class="badge ${v.xidian_class === '1类' ? 'bg-red text-white' : (v.xidian_class === '2类' ? 'bg-azure-lt' : 'bg-secondary-lt')}">${esc(v.xidian_tier || v.cas_tier)}</span>
-              </div>
+              <div class="mb-1"><span class="badge ${tierCls}">${esc(v.xidian_tier || v.cas_tier)}</span></div>
               <div class="text-secondary small">${esc(v.cas_tier)} · ${esc(v.ccf)}</div>
             </td>
             <td>${timeHtml}</td>
-            <td>${liveHtml}</td>
+            <td>
+              <div class="small mb-1">${pb.dot}<span>${esc(pb.label)}</span> ${pb.ms ? `<span class="text-secondary mono-num">${pb.ms}</span>` : ''}</div>
+              <div class="d-flex flex-wrap gap-1">${pb.badges}</div>
+            </td>
             <td>${selHtml}</td>
             <td class="text-end text-nowrap">
               <div class="btn-list flex-nowrap justify-content-end">
-                <a href="${esc(v.website)}" target="_blank" class="btn btn-sm btn-icon btn-ghost-secondary" title="打开官网/CFP"><i class="ti ti-world"></i></a>
-                <a href="${esc(v.submit_url)}" target="_blank" class="btn btn-sm btn-icon btn-ghost-success" title="直达投稿系统"><i class="ti ti-send"></i></a>
-                <button class="btn btn-sm btn-outline-primary" onclick="openModal('${v.id}')">详情</button>
+                <a href="${esc(v.website)}" target="_blank" rel="noopener" class="btn btn-sm btn-icon btn-ghost-secondary" aria-label="打开 ${esc(v.name)} 官网" title="打开官网/CFP"><i class="ti ti-world"></i></a>
+                <a href="${esc(v.submit_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-icon btn-ghost-success" aria-label="直达 ${esc(v.name)} 投稿系统" title="直达投稿系统"><i class="ti ti-send"></i></a>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="openModal('${v.id}')">详情</button>
               </div>
             </td>
           </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMobileCards(list) {
+      const box = document.getElementById('venueCards');
+      const probes = STATE.probes || {};
+      if (list.length === 0) {
+        box.innerHTML = `<div class="venue-card text-center py-4 text-secondary">
+          <div class="mb-2"><i class="ti ti-filter-off fs-1 text-muted"></i></div>
+          <div class="mb-2 small">当前筛选条件下暂无匹配目标</div>
+          <button type="button" class="btn btn-sm btn-outline-primary touch-btn" onclick="resetFilters()">恢复全部显示</button>
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(v => {
+        const p = probes[v.id] || null;
+        const pb = buildProbeBits(p);
+        const kindBadge = v.kind === 'journal' ? '<span class="badge bg-green-lt">期刊</span>' : '<span class="badge bg-blue-lt">会议</span>';
+        const prioBadge = `<span class="badge ${PRIO_COLORS[v.priority] || 'bg-secondary-lt'}">${esc(v.priority)}</span>`;
+        const fastBadge = v.dec_fast_cny ? '<span class="badge bg-orange-lt">年前可投</span>' : '';
+        const tierCls = v.xidian_class === '1类' ? 'bg-red text-white' : (v.xidian_class === '2类' ? 'bg-azure-lt' : 'bg-secondary-lt');
+
+        let timeBlock = '';
+        if (v.kind === 'journal') {
+          timeBlock = `<div class="small fw-semibold text-success"><i class="ti ti-circle-check me-1"></i>滚动开放</div>
+                       <div class="text-secondary" style="font-size: 0.74rem;">周期：${esc(v.review_cycle)}</div>`;
+        } else {
+          const cd = formatLiveCountdown(v.deadline);
+          const cdHtml = cd ? `<div class="small mono-num ${cd.cls}">${cd.text}</div>` : `<div class="small text-secondary">待官网公布</div>`;
+          timeBlock = `${cdHtml}<div class="text-secondary" style="font-size: 0.74rem;">${esc(v.deadline_label)}</div>`;
+        }
+
+        const selHtml = `
+          <select aria-label="${esc(v.name)} 投稿状态" class="form-select form-select-sm flex-grow-1 touch-btn ${statusBadgeClass(v.user_status || '')}" style="min-width: 0;" onchange="quickUpdate('${v.id}', {user_status: this.value})">
+            ${STATUS_OPTS.map(s => `<option value="${s}" ${v.user_status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        `;
+
+        return `
+          <article class="venue-card prio-${esc(v.priority || 'B')}">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+              <div class="d-flex align-items-start gap-1 min-w-0">
+                <button type="button" class="star-btn ${v.starred ? 'active' : ''}" onclick="quickUpdate('${v.id}', {starred: ${!v.starred}})" aria-label="切换星标">
+                  <i class="ti ${v.starred ? 'ti-star-filled' : 'ti-star'}"></i>
+                </button>
+                <div class="min-w-0">
+                  <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <button type="button" class="venue-title fs-4 lh-sm" onclick="openModal('${v.id}')">${esc(v.name)}</button>
+                    ${prioBadge} ${kindBadge} ${fastBadge}
+                  </div>
+                  <div class="mt-1 d-flex flex-wrap align-items-center gap-1">
+                    <span class="badge ${tierCls}">${esc(v.xidian_tier || v.cas_tier)}</span>
+                    <span class="text-secondary" style="font-size: 0.73rem;">${esc(v.cas_tier)} · ${esc(v.ccf)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mobile-metric-grid mb-2">
+              <div>
+                <div class="text-secondary mb-1" style="font-size: 0.68rem;">截稿 / 审稿周期</div>
+                ${timeBlock}
+              </div>
+              <div>
+                <div class="text-secondary mb-1" style="font-size: 0.68rem;">实时探测 · 指标</div>
+                <div class="mb-1" style="font-size: 0.74rem;">${pb.dot}<span>${esc(pb.label)}</span></div>
+                <div class="d-flex flex-wrap gap-1">${pb.badges}</div>
+              </div>
+            </div>
+
+            ${v.user_note ? `<div class="text-secondary small line-clamp-2 mb-2">${esc(v.user_note)}</div>` : ''}
+
+            <div class="d-flex align-items-center gap-2 pt-1">
+              ${selHtml}
+              <a href="${esc(v.website)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary touch-btn px-2 flex-shrink-0" aria-label="打开官网" title="官网"><i class="ti ti-world"></i></a>
+              <a href="${esc(v.submit_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success touch-btn px-2 flex-shrink-0" aria-label="直达投稿" title="投稿"><i class="ti ti-send"></i></a>
+              <button type="button" class="btn btn-sm btn-primary touch-btn px-3 flex-shrink-0" onclick="openModal('${v.id}')">详情</button>
+            </div>
+          </article>
         `;
       }).join('');
     }
@@ -715,18 +1201,16 @@
         setOverrides(ov);
         STATE.venues = applyOverridesToVenues(BASE_VENUES);
         updateKPIs();
-        renderTable();
+        renderViews();
         if (MODAL_VID === id) fillModal(id);
       }
     }
 
-    // Browser-direct live refresh for GitHub Pages mode (CORS-enabled OpenAlex + jsDelivr ccfddl!)
     async function browserDirectRefresh(targetId = null) {
       const venues = targetId ? STATE.venues.filter(v => v.id === targetId) : STATE.venues;
       const bj = new Date(Date.now() + 8 * 3600 * 1000);
       const nowStr = bj.toISOString().replace('T', ' ').slice(0, 19) + ' (浏览器直连·UTC+8)';
 
-      // 1. Live OpenAlex batch query for journals
       const issns = venues.filter(v => v.kind === 'journal' && v.issn).map(v => v.issn);
       if (issns.length > 0) {
         try {
@@ -755,7 +1239,6 @@
         } catch {}
       }
 
-      // 2. Live ccfddl YAML fetch via jsDelivr CDN for conferences
       const confs = venues.filter(v => v.kind === 'conference' && v.ccfddl_path);
       await Promise.all(confs.map(async v => {
         try {
@@ -792,18 +1275,18 @@
 
       if (!targetId) STATE.last_full_refresh = nowStr;
       updateKPIs();
-      renderTable();
+      renderViews();
       if (MODAL_VID) fillModal(MODAL_VID);
-      showToast('浏览器实时刷新完成！OpenAlex 期刊指标与 ccfddl 截稿已更新；官网 HTTP 探针由 GitHub Actions 每 6 小时自动巡检。', 'success');
+      showToast('实时刷新完成！OpenAlex 指标与 ccfddl 截稿已更新。', 'success');
     }
 
     async function triggerRefresh() {
-      const btn = document.getElementById('btnRefresh');
-      const icon = document.getElementById('refreshIcon');
+      const btns = [document.getElementById('btnRefresh'), document.getElementById('btnRefreshMob')];
+      const icons = [document.getElementById('refreshIcon'), document.getElementById('refreshIconMob')];
       const txt = document.getElementById('refreshText');
-      btn.disabled = true;
-      icon.classList.add('spin-icon');
-      txt.textContent = '实时刷新中...';
+      btns.forEach(b => b && (b.disabled = true));
+      icons.forEach(i => i && i.classList.add('spin-icon'));
+      if (txt) txt.textContent = '刷新中...';
       try {
         if (IS_LOCAL_API) {
           await fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
@@ -813,9 +1296,9 @@
           await browserDirectRefresh(null);
         }
       } finally {
-        btn.disabled = false;
-        icon.classList.remove('spin-icon');
-        txt.textContent = '立即实时刷新';
+        btns.forEach(b => b && (b.disabled = false));
+        icons.forEach(i => i && i.classList.remove('spin-icon'));
+        if (txt) txt.textContent = '立即实时刷新';
       }
     }
 
@@ -911,7 +1394,7 @@
         setOverrides(ov);
         STATE.venues = applyOverridesToVenues(BASE_VENUES);
         updateKPIs();
-        renderTable();
+        renderViews();
       }
       bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();
       MODAL_VID = null;
@@ -952,7 +1435,7 @@
         setOverrides(ov);
         STATE.venues = applyOverridesToVenues(BASE_VENUES);
         updateKPIs();
-        renderTable();
+        renderViews();
         browserDirectRefresh(payload.id);
       }
       bootstrap.Modal.getInstance(document.getElementById('addModal')).hide();
@@ -999,7 +1482,7 @@
           setOverrides(obj);
           STATE.venues = applyOverridesToVenues(BASE_VENUES);
           updateKPIs();
-          renderTable();
+          renderViews();
           showToast('已成功导入个人投稿进度备份！', 'success');
         } catch { alert('JSON 文件格式不正确'); }
       };
@@ -1014,6 +1497,7 @@
       showToast('已恢复默认列表', 'info');
     }
 
+    window.addEventListener('resize', () => updateKPIs(), { passive: true });
     fetchState();
     setInterval(updateKPIs, 30000);
   </script>
