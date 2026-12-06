@@ -40,21 +40,6 @@ jobs:
           python monitor_server.py --refresh-only
           python monitor_server.py --export-csv
 
-      - name: Commit refreshed live cache to main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
-            git add live_cache.json venues_202612_list.csv
-            if ! git diff --cached --quiet; then
-              git commit -m "chore(monitor): live refresh $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
-              git push origin HEAD:main || echo "::warning::Cache push skipped; proceeding to Pages deploy"
-            fi
-          else
-            echo "::notice::Non-HEAD re-run; skipping cache commit and deploying fresh probe directly"
-          fi
-
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -72,3 +57,18 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Commit refreshed live cache to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+            git add live_cache.json venues_202612_list.csv
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(monitor): live refresh $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
+              git push origin HEAD:main || echo "::warning::Cache push skipped"
+            fi
+          else
+            echo "::notice::Non-HEAD re-run; skipping cache commit"
+          fi
