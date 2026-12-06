@@ -1,10 +1,10 @@
 {
-  "last_full_refresh": "2026-12-06 16:25:12 (UTC+8)",
+  "last_full_refresh": "2026-12-07 04:17:14 (UTC+8)",
   "probes": {
     "pattern-recog": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 403,
-      "latency_ms": 100,
+      "latency_ms": 110,
       "health": "protected",
       "health_label": "反爬拦截 (403·站点存活)",
       "page_title": "",
@@ -17,13 +17,13 @@
         "openalex_works_total": 17112,
         "latest_year": 2026,
         "latest_year_works": 2234,
-        "recent_3d_radar_papers": 24
+        "recent_3d_radar_papers": 25
       }
     },
     "info-fusion": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 403,
-      "latency_ms": 103,
+      "latency_ms": 91,
       "health": "protected",
       "health_label": "反爬拦截 (403·站点存活)",
       "page_title": "",
@@ -40,9 +40,9 @@
       }
     },
     "ieee-tmm": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 82,
+      "latency_ms": 296,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "IEEE Transactions on Multimedia | IEEE Signal Processing Society",
@@ -62,9 +62,9 @@
       }
     },
     "ieee-tcsvt": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 389,
+      "latency_ms": 126,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "IEEE Transactions on Circuits and Systems for Video Technology | IEEE CASS",
@@ -83,9 +83,9 @@
       }
     },
     "ieee-tim": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 409,
+      "latency_ms": 157,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "IEEE Transactions on Instrumentation and Measurement | IEEE IMS",
@@ -98,13 +98,13 @@
         "openalex_works_total": 29837,
         "latest_year": 2026,
         "latest_year_works": 2631,
-        "recent_3d_radar_papers": 29
+        "recent_3d_radar_papers": 30
       }
     },
     "isprs-jprs": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 403,
-      "latency_ms": 88,
+      "latency_ms": 38,
       "health": "protected",
       "health_label": "反爬拦截 (403·站点存活)",
       "page_title": "",
@@ -121,9 +121,9 @@
       }
     },
     "ieee-tiv": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 2203,
+      "latency_ms": 2752,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "IEEE Transactions on Intelligent Vehicles (T-IV) - IEEE ITSS",
@@ -138,13 +138,13 @@
         "openalex_works_total": 2508,
         "latest_year": 2026,
         "latest_year_works": 151,
-        "recent_3d_radar_papers": 45
+        "recent_3d_radar_papers": 46
       }
     },
     "ieee-tits": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 218,
+      "latency_ms": 2916,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "IEEE Transactions on Intelligent Transportation Systems (T-ITS) - IEEE ITSS",
@@ -163,9 +163,9 @@
       }
     },
     "ieee-tase": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 2843,
+      "latency_ms": 2701,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "T-ASE - IEEE Robotics and Automation Society Website",
@@ -178,13 +178,13 @@
         "openalex_works_total": 7026,
         "latest_year": 2026,
         "latest_year_works": 1330,
-        "recent_3d_radar_papers": 11
+        "recent_3d_radar_papers": 10
       }
     },
     "ieee-ral": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 525,
+      "latency_ms": 763,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "RA-L - IEEE Robotics and Automation Society Website",
@@ -201,9 +201,9 @@
       }
     },
     "iccv-2027": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:11 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 201,
+      "latency_ms": 293,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "2027 Conference",
@@ -224,9 +224,9 @@
       "openalex": null
     },
     "ieee-tip": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 70,
+      "latency_ms": 242,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "IEEE Transactions on Image Processing | IEEE Signal Processing Society",
@@ -246,9 +246,9 @@
       }
     },
     "ijcai-2027": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 785,
+      "latency_ms": 994,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "IJCAI 2027",
@@ -269,9 +269,9 @@
       "openalex": null
     },
     "ecai-2027": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:11 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 1157,
+      "latency_ms": 1397,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "ECAI 2027 – European Conference on Artificial Intelligence",
@@ -282,7 +282,7 @@
       "final_url": "https://ecai2027.org/",
       "ccfddl": {
         "year": 2027,
-        "deadline": "2027-04-14 23:59:59",
+        "deadline": "2027-04-26 23:59:59",
         "timezone": "AoE",
         "date": "October 4-7, 2027",
         "place": "Athens, Greece",
@@ -292,9 +292,9 @@
       "openalex": null
     },
     "aaai-2028": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:11 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 208,
+      "latency_ms": 219,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "AAAI Conference on Artificial Intelligence - AAAI",
@@ -312,9 +312,9 @@
       "openalex": null
     },
     "icra-2028": {
-      "checked_at": "2026-12-06 16:25:10 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:11 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 754,
+      "latency_ms": 2333,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "ICRA - IEEE Robotics and Automation Society Website",
@@ -332,9 +332,9 @@
       "openalex": null
     },
     "acmmm-2027": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:11 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 632,
+      "latency_ms": 618,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "ACM Multimedia 2027 · Hong Kong SAR, China",
@@ -352,9 +352,9 @@
       "openalex": null
     },
     "icme-2027": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 550,
+      "latency_ms": 606,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "Home | ICME 2027",
@@ -375,9 +375,9 @@
       "openalex": null
     },
     "neurips-2027": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:11 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 250,
+      "latency_ms": 386,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "2026 Conference",
@@ -397,9 +397,9 @@
       "openalex": null
     },
     "neurocomputing": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 403,
-      "latency_ms": 100,
+      "latency_ms": 83,
       "health": "protected",
       "health_label": "反爬拦截 (403·站点存活)",
       "page_title": "",
@@ -416,9 +416,9 @@
       }
     },
     "ieee-taes": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 328,
+      "latency_ms": 134,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "IEEE Transactions on Aerospace and Electronic Systems | IEEE AESS",
@@ -437,9 +437,9 @@
       }
     },
     "ieee-tgrs": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 3311,
+      "latency_ms": 4102,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "TGRS Editorial Board - GRSS-IEEE",
@@ -455,13 +455,13 @@
         "openalex_works_total": 27974,
         "latest_year": 2026,
         "latest_year_works": 2726,
-        "recent_3d_radar_papers": 81
+        "recent_3d_radar_papers": 82
       }
     },
     "ieee-tmech": {
-      "checked_at": "2026-12-06 16:25:09 (UTC+8)",
+      "checked_at": "2026-12-07 04:17:10 (UTC+8)",
       "http_status": 200,
-      "latency_ms": 2017,
+      "latency_ms": 1550,
       "health": "online",
       "health_label": "官网正常 (200)",
       "page_title": "",
