@@ -396,8 +396,8 @@
                     <span class="badge bg-green-lt kpi-badge-text">〔2025〕1号</span>
                   </div>
                   <div class="kpi-value mono-num my-1" id="kpiQ1Count">-- 本</div>
-                  <div class="text-secondary kpi-sub d-none d-sm-block">最快稳锁：IEEE T-IM (1.5–2.5月) / TCSVT</div>
-                  <div class="text-secondary kpi-sub d-sm-none text-truncate">最快：T-IM / TCSVT</div>
+                  <div class="text-secondary kpi-sub d-none d-sm-block">一审较快：T-IM (1.5–2.5月) · 录用多需 5–7 月</div>
+                  <div class="text-secondary kpi-sub d-sm-none text-truncate">一审快：T-IM · 录用 5–7 月</div>
                 </div>
               </div>
             </div>
@@ -447,7 +447,7 @@
             <div id="strategyPanel" class="collapse border-top">
               <div class="card-body py-2 px-3 small text-secondary lh-base">
                 <div class="mb-1"><strong>① CCF 第七版（2026年3月）核心变动：</strong><span class="text-danger fw-semibold">IJCAI 已正式由 A 类降为 B 类</span>（且 2026 录用率低至 <strong>13.6%</strong>，投前务必向学院核实西电是否按第7版计 2 类）；<span class="text-success fw-semibold">IEEE TMM 正式晋级 CCF A</span>（现与 TIP 同享西电推荐表+中科院1区+CCF A 三重锁）；<code>IEEE T-ITS</code>、<code>Pattern Recognition</code>、<code>IEEE T-ASE</code> 均确认属 <strong>CCF B</strong>。</div>
-                <div class="mb-1"><strong>② 12月快审·稳锁西电1类期刊：</strong><code>IEEE T-IM</code>（推荐1类 #31，<strong>1.5–2.5月超快</strong>，官方常规中稿率 <strong>~23.4%</strong>）、<code>IEEE TCSVT</code>（#23，2–3.5月，约 15–20%）、<code>Neurocomputing</code>（#58，2–4月，约 <strong>30–40%</strong> 最好中）；三重锁旗舰首推 <code>IEEE T-ITS</code>（~20–30%）与 <code>IEEE TMM</code>（CCF A，~15–20%）。</div>
+                <div class="mb-1"><strong>② 12月快审·稳锁西电1类期刊（一审 / 全流程录用双口径）：</strong><code>IEEE T-IM</code>（推荐1类 #31，<strong>一审 1.5–2.5 月 / 录用 5–7 月</strong>，LetPub 均值 6.8 月，官方常规中稿率 <strong>~23.4%</strong>，8页以上收超页费）、<code>Neurocomputing</code>（#58，一审 1.5–3 月 / 录用 5–6 月，约 <strong>30–40%</strong> 最好中）、<code>IEEE TCSVT</code>（#23，一审 2–3 月 / 录用 6–9 月，约 15–20%）；三重锁旗舰首推 <code>IEEE T-ITS</code>（一审 2–3 月 / 录用 6–10 月）与 <code>IEEE TMM</code>（CCF A，一审 3–4.5 月 / 录用 8–11 月）。</div>
                 <div><strong>③ 2027 会议中稿率梯队（全量 2025–2027 官方实测）：</strong>高把握档 <strong>ICRA 38.0%</strong> / <strong>ICME 28.9%</strong>（12-30截稿·厦门）；CCF A 主力档 <strong>NeurIPS 25.7%</strong> / <strong>ACM MM 24.1%</strong>（香港）/ <strong>ICCV 24.0%</strong>（香港）；欧会 <strong>ECAI 23.5%</strong>（官网刚更新 04-26/30 截稿）；极卷档 <strong>IJCAI 13.6%</strong>（已降B）与 <strong>AAAI 13.2%</strong>（4.2万投稿）。</div>
               </div>
             </div>
@@ -862,10 +862,26 @@
     function parseReviewMonths(v) {
       if (v.kind !== 'journal') return 99;
       const s = String(v.review_cycle || '');
+      const mAcc = s.match(/录用\s*(\d+(?:\.\d+)?)\s*[–\-~]\s*(\d+(?:\.\d+)?)/);
+      const mFirst = s.match(/一审\s*(\d+(?:\.\d+)?)\s*[–\-~]\s*(\d+(?:\.\d+)?)/);
+      if (mAcc) {
+        const accAvg = (parseFloat(mAcc[1]) + parseFloat(mAcc[2])) / 2;
+        const firstAvg = mFirst ? (parseFloat(mFirst[1]) + parseFloat(mFirst[2])) / 2 : 0;
+        return accAvg + firstAvg * 0.05;
+      }
       const m = s.match(/(\d+(?:\.\d+)?)\s*[–\-~]\s*(\d+(?:\.\d+)?)/);
       if (m) return (parseFloat(m[1]) + parseFloat(m[2])) / 2;
       const m1 = s.match(/(\d+(?:\.\d+)?)/);
       return m1 ? parseFloat(m1[1]) : 12;
+    }
+
+    function formatCycleLines(cycleStr) {
+      const parts = String(cycleStr || '').split(/\s*\/\s*/);
+      if (parts.length >= 2) {
+        return `<div class="text-secondary" style="font-size: 0.73rem;">${esc(parts[0])}</div>
+                <div class="text-secondary" style="font-size: 0.72rem;">${esc(parts[1])}</div>`;
+      }
+      return `<div class="text-secondary small">周期：${esc(cycleStr)}</div>`;
     }
 
     async function fetchState() {
@@ -1141,8 +1157,8 @@
 
         let timeHtml = '';
         if (v.kind === 'journal') {
-          timeHtml = `<div class="fw-medium text-success"><i class="ti ti-circle-check me-1"></i>滚动开放</div>
-                      <div class="text-secondary small">周期：${esc(v.review_cycle)}</div>`;
+          timeHtml = `<div class="fw-medium text-success" style="font-size: 0.8rem;"><i class="ti ti-circle-check me-1"></i>滚动开放</div>
+                      ${formatCycleLines(v.review_cycle)}`;
         } else {
           const cd = formatLiveCountdown(v.deadline);
           const cdHtml = cd ? `<div class="mono-num ${cd.cls}">${cd.text}</div>` : `<div class="text-secondary small">待官网公布</div>`;
@@ -1228,7 +1244,7 @@
         let timeBlock = '';
         if (v.kind === 'journal') {
           timeBlock = `<div class="small fw-semibold text-success"><i class="ti ti-circle-check me-1"></i>滚动开放</div>
-                       <div class="text-secondary" style="font-size: 0.74rem;">周期：${esc(v.review_cycle)}</div>`;
+                       ${formatCycleLines(v.review_cycle)}`;
         } else {
           const cd = formatLiveCountdown(v.deadline);
           const cdHtml = cd ? `<div class="small mono-num ${cd.cls}">${cd.text}</div>` : `<div class="small text-secondary">待官网公布</div>`;
