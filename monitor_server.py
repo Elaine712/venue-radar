@@ -325,10 +325,11 @@ def export_csv_bytes():
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow([
-        "类型", "优先级", "重点星标", "名称", "全称", "西电官方定级(2025/2023)", "中科院分区/西电类别", "CCF等级",
+        "类型", "优先级", "重点星标", "名称", "全称", "西电官方定级(2025/2023)", "中科院分区/西电类别", "CCF等级(2026第7版)",
+        "中稿率", "中稿率来源/明细",
         "截稿/投稿方式", "审稿周期", "12月投年后收意见", "我的当前状态",
         "OpenAlex近2年均引(≈IF)", "h-index", "官网实时状态",
-        "官网链接", "投稿系统直链", "模板要求", "适配策略与备注"
+        "官网链接", "投稿系统直链", "模板要求", "2026最新简介", "适配策略与备注"
     ])
     for v in data["venues"]:
         p = cache.get("probes", {}).get(v["id"], {})
@@ -342,6 +343,8 @@ def export_csv_bytes():
             v.get("xidian_tier", ""),
             v.get("cas_tier", ""),
             v.get("ccf", ""),
+            v.get("acceptance_rate", ""),
+            v.get("acceptance_rate_detail", ""),
             v.get("deadline_label", ""),
             v.get("review_cycle", ""),
             "是" if v.get("dec_fast_cny") else "否",
@@ -352,6 +355,7 @@ def export_csv_bytes():
             v.get("website", ""),
             v.get("submit_url", ""),
             v.get("template_note", ""),
+            v.get("intro", ""),
             f"{v.get('user_note', '')} | {v.get('strategy', '')}",
         ])
     return ("\ufeff" + buf.getvalue()).encode("utf-8")
@@ -458,6 +462,11 @@ class MonitorHandler(BaseHTTPRequestHandler):
                 "starred": bool(payload.get("starred", True)),
                 "cas_tier": (payload.get("cas_tier") or "待核对").strip(),
                 "ccf": (payload.get("ccf") or "待核对").strip(),
+                "acceptance_rate": (payload.get("acceptance_rate") or "待核对").strip(),
+                "acceptance_rate_num": payload.get("acceptance_rate_num"),
+                "acceptance_rate_type": (payload.get("acceptance_rate_type") or "自定义").strip(),
+                "acceptance_rate_detail": (payload.get("acceptance_rate_detail") or "").strip(),
+                "intro": (payload.get("intro") or "").strip(),
                 "issn": (payload.get("issn") or "").strip() or None,
                 "ccfddl_path": (payload.get("ccfddl_path") or "").strip() or None,
                 "review_cycle": (payload.get("review_cycle") or "待定").strip(),

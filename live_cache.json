@@ -211,7 +211,7 @@
         "CFP/截稿: Paper Submission, Author - Open Review Issues, Author - Camera-Ready Paper, Registration - Gene",
         "2027动态: 2027 Conference"
       ],
-      "final_url": "https://iccv.thecvf.com/",
+      "final_url": "https://iccv.thecvf.com/Conferences/2027",
       "ccfddl": {
         "year": 2027,
         "deadline": "TBD",
@@ -337,10 +337,18 @@
       "latency_ms": 314,
       "health": "online",
       "health_label": "官网正常 (200)",
-      "page_title": "ACM Multimedia (MM) – Main Website",
+      "page_title": "ACM Multimedia 2027 · Hong Kong SAR, China",
       "signals": [],
-      "final_url": "https://acmmm.org/",
-      "ccfddl": null,
+      "final_url": "https://2027.acmmm.org/",
+      "ccfddl": {
+        "year": 2027,
+        "deadline": "TBD",
+        "timezone": "AoE",
+        "date": "November 8-12, 2027",
+        "place": "Hong Kong SAR, China",
+        "link": "https://2027.acmmm.org/",
+        "source": "ccfddl"
+      },
       "openalex": null
     },
     "icme-2027": {
