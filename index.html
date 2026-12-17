@@ -440,13 +440,13 @@
                 </div>
               </div>
               <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                <span class="badge bg-azure-lt d-none d-md-inline-block">已同步 2026.12 · 20刊+14会</span>
+                <span class="badge bg-azure-lt d-none d-md-inline-block" id="strategyCountBadge">已同步 2026.12</span>
                 <i class="ti ti-chevron-down text-secondary strategy-chevron"></i>
               </div>
             </button>
             <div id="strategyPanel" class="collapse border-top">
               <div class="card-body py-2 px-3 small text-secondary lh-base">
-                <div class="mb-1"><strong>① 三篇递进主投路线（西电〔2025〕1号 + CCF 2026第7版）：</strong><span class="text-primary fw-semibold">Paper #1 RaVer3D → <code>IEEE T-IM</code></span>（推荐1类 #31，一审 1.5–2.5月、官方录用率 ~23.4% 稳录保底）；<span class="text-primary fw-semibold">Paper #2 Keel → <code>IEEE T-ITS</code></span>（推荐1类 #32，CCF B + 中科院 2区 Top / 小类1区）；<span class="text-success fw-semibold">Paper #3 V2X-PhysShield → 冲顶 <code>IEEE TMC</code> / <code>IEEE TIFS</code>（CCF A + 大类1区 Top）或稳1区 <code>Information Fusion</code></span>，备选 <code>IEEE TDSC</code>（CCF A）/ <code>IEEE IoT-J</code> / <code>IEEE TVT</code>。</div>
+                <div class="mb-1"><strong>① 三篇递进主投路线（西电〔2025〕1号 + CCF 2026第7版）：</strong><span class="text-primary fw-semibold">Paper #1 RaVer3D → <code>IEEE T-IM</code></span>（推荐1类 #31 首选；若不停等则优先 Elsevier <code>ESWA</code> 1区Top 147天 / <code>ASOC</code> 推荐1类 #7 / <code>EAAI</code> / <code>KBS</code> / <code>Neurocomputing</code> #57 保底）；<span class="text-primary fw-semibold">Paper #2 Keel → <code>IEEE T-ITS</code></span>（推荐1类 #32）；<span class="text-success fw-semibold">Paper #3 V2X-PhysShield → 冲顶 <code>IEEE TMC</code> / <code>IEEE TIFS</code>（CCF A + 1区 Top）或 <code>Information Fusion</code></span>。</div>
                 <div class="mb-1"><strong>② CCF 第七版（2026.03）与预警变动：</strong><span class="text-danger fw-semibold">IJCAI 已降为 CCF B</span>（2026 录用率仅 13.6%，慎投）；<span class="text-success fw-semibold">IEEE TMM 晋级 CCF A</span>；<code>IEEE T-IV</code> 已于 2026.11 解除 WoS On Hold，但投前仍需核实校内预警表口径。</div>
                 <div><strong>③ 2027–2028 顶会梯队（视觉 + 网安四大 + 移动网络）：</strong>近期网安 CCF A：<strong>ACM CCS 2027</strong>（Cycle 1 01-15 / Cycle 2 04月）、<strong>USENIX Security 2027</strong>（Cycle 2 摘要 01-19 / 全文 01-26，CAD 同会）；春季视觉/网络 CCF A：<strong>ICCV 2027</strong>（预计 03-05·香港，24.0%）、<strong>ACM MobiCom 2027</strong>（预计 Winter 03-10·雅典）、<strong>ACM MM 2027</strong>（预计 04-01·香港，24.1%）；欧会 <strong>ECAI 2027</strong>（04-26/30·雅典，23.5%）；下半年储备 <strong>NeurIPS 2027</strong>（05月）、<strong>INFOCOM 2028</strong>（07月底）、<strong>AAAI 2028</strong>（07月底）、<strong>ICRA 2028</strong>（09-15，38.0%）、<strong>CVPR 2028</strong>（11月）、<strong>ECCV 2028</strong>（2028-03）。</div>
               </div>
@@ -484,20 +484,25 @@
             <!-- Filter Pills + Search + Sort Toolbar -->
             <div class="card-body border-bottom py-2 px-2 px-md-3">
               <div class="row g-2 align-items-center">
-                <div class="col-12 col-lg-7">
-                  <div class="scroll-strip filter-strip" role="group" aria-label="快捷筛选标签">
-                    <button type="button" class="filter-chip active" data-tag="all" aria-pressed="true" onclick="setTag('all', this)">全部</button>
-                    <button type="button" class="filter-chip" data-tag="xd1" aria-pressed="false" onclick="setTag('xd1', this)">西电 1 类</button>
-                    <button type="button" class="filter-chip" data-tag="xdlock" aria-pressed="false" onclick="setTag('xdlock', this)">推荐表锁死1类</button>
-                    <button type="button" class="filter-chip" data-tag="fast" aria-pressed="false" onclick="setTag('fast', this)">12月投·快审</button>
-                    <button type="button" class="filter-chip" data-tag="q1" aria-pressed="false" onclick="setTag('q1', this)">中科院 1区</button>
-                    <button type="button" class="filter-chip" data-tag="ccfa" aria-pressed="false" onclick="setTag('ccfa', this)">CCF A (2026)</button>
-                    <button type="button" class="filter-chip" data-tag="ccfb" aria-pressed="false" onclick="setTag('ccfb', this)">CCF B (2026)</button>
-                    <button type="button" class="filter-chip" data-tag="ccfab" aria-pressed="false" onclick="setTag('ccfab', this)">CCF A/B</button>
-                    <button type="button" class="filter-chip" data-tag="eu" aria-pressed="false" onclick="setTag('eu', this)">欧洲 A/B</button>
+                <div class="col-12 col-lg-8">
+                  <div class="scroll-strip filter-strip" id="filterStrip" role="group" aria-label="多选组合筛选标签">
+                    <button type="button" class="filter-chip active" data-tag="all" aria-pressed="true" onclick="toggleTag('all', this)">全部</button>
+                    <span class="text-muted opacity-50 align-self-center px-1" aria-hidden="true">|</span>
+                    <button type="button" class="filter-chip" data-tag="pub_ieee" aria-pressed="false" onclick="toggleTag('pub_ieee', this)">IEEE</button>
+                    <button type="button" class="filter-chip" data-tag="pub_elsevier" aria-pressed="false" onclick="toggleTag('pub_elsevier', this)">Elsevier</button>
+                    <button type="button" class="filter-chip" data-tag="pub_other" aria-pressed="false" onclick="toggleTag('pub_other', this)">ACM / CVF / 其他</button>
+                    <span class="text-muted opacity-50 align-self-center px-1" aria-hidden="true">|</span>
+                    <button type="button" class="filter-chip" data-tag="xd1" aria-pressed="false" onclick="toggleTag('xd1', this)">西电 1 类</button>
+                    <button type="button" class="filter-chip" data-tag="xdlock" aria-pressed="false" onclick="toggleTag('xdlock', this)">推荐表锁死1类</button>
+                    <button type="button" class="filter-chip" data-tag="q1" aria-pressed="false" onclick="toggleTag('q1', this)">中科院 1区</button>
+                    <button type="button" class="filter-chip" data-tag="q2" aria-pressed="false" onclick="toggleTag('q2', this)">中科院 2区</button>
+                    <button type="button" class="filter-chip" data-tag="ccfa" aria-pressed="false" onclick="toggleTag('ccfa', this)">CCF A</button>
+                    <button type="button" class="filter-chip" data-tag="ccfb" aria-pressed="false" onclick="toggleTag('ccfb', this)">CCF B</button>
+                    <button type="button" class="filter-chip" data-tag="fast" aria-pressed="false" onclick="toggleTag('fast', this)">12月投·快审</button>
+                    <button type="button" class="filter-chip" data-tag="eu" aria-pressed="false" onclick="toggleTag('eu', this)">欧洲 A/B</button>
                   </div>
                 </div>
-                <div class="col-12 col-lg-5">
+                <div class="col-12 col-lg-4">
                   <div class="d-flex gap-2">
                     <div class="input-icon flex-grow-1">
                       <span class="input-icon-addon"><i class="ti ti-search"></i></span>
@@ -756,8 +761,21 @@
     let STATE = { meta: {}, venues: [], probes: {}, last_full_refresh: null };
     let BASE_VENUES = [];
     let CURRENT_TAB = 'all';
-    let CURRENT_TAG = 'all';
+    const ACTIVE_TAGS = new Set();
     let MODAL_VID = null;
+    const TAG_LABELS = {
+      pub_ieee: 'IEEE',
+      pub_elsevier: 'Elsevier',
+      pub_other: 'ACM/CVF/其他',
+      xd1: '西电1类',
+      xdlock: '推荐表锁死1类',
+      q1: '中科院1区',
+      q2: '中科院2区',
+      ccfa: 'CCF A',
+      ccfb: 'CCF B',
+      fast: '12月投·快审',
+      eu: '欧洲A/B',
+    };
 
     const STATUS_OPTS = ['重点备选', '待评估', '排版准备中', '已投稿 Under Review', 'Major Revision', 'Minor Revision', '已录用', '远期储备', '已截止'];
     const PRIO_COLORS = { S: 'bg-red-lt', A: 'bg-azure-lt', B: 'bg-secondary-lt', C: 'bg-muted-lt' };
@@ -976,9 +994,13 @@
       document.getElementById('kpiLastSync').textContent = rawTs ? `巡检 ${shortTs}` : '点击刷新同步';
 
       document.getElementById('cntAll').textContent = total;
-      document.getElementById('cntJournal').textContent = venues.filter(v => v.kind === 'journal').length;
-      document.getElementById('cntConf').textContent = venues.filter(v => v.kind === 'conference').length;
+      const jCount = venues.filter(v => v.kind === 'journal').length;
+      const cCount = venues.filter(v => v.kind === 'conference').length;
+      document.getElementById('cntJournal').textContent = jCount;
+      document.getElementById('cntConf').textContent = cCount;
       document.getElementById('cntStar').textContent = venues.filter(v => v.starred || (v.user_status || '').includes('已投')).length;
+      const sb = document.getElementById('strategyCountBadge');
+      if (sb) sb.textContent = `已同步 2026.12 · ${jCount}刊+${cCount}会`;
     }
 
     function setTab(tab, el) {
@@ -992,30 +1014,38 @@
       renderViews();
     }
 
-    function setTag(tag, el) {
-      CURRENT_TAG = tag;
-      document.querySelectorAll('.filter-chip').forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
+    function syncTagChipStates() {
+      const isEmpty = ACTIVE_TAGS.size === 0;
+      document.querySelectorAll('#filterStrip .filter-chip').forEach(b => {
+        const t = b.getAttribute('data-tag');
+        const active = t === 'all' ? isEmpty : ACTIVE_TAGS.has(t);
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      el.classList.add('active');
-      el.setAttribute('aria-pressed', 'true');
+    }
+
+    function toggleTag(tag) {
+      if (tag === 'all') {
+        ACTIVE_TAGS.clear();
+      } else if (ACTIVE_TAGS.has(tag)) {
+        ACTIVE_TAGS.delete(tag);
+      } else {
+        ACTIVE_TAGS.add(tag);
+      }
+      syncTagChipStates();
       renderViews();
     }
 
     function resetFilters() {
       CURRENT_TAB = 'all';
-      CURRENT_TAG = 'all';
+      ACTIVE_TAGS.clear();
       document.getElementById('searchInput').value = '';
       document.getElementById('sortSelect').value = 'default';
       document.querySelectorAll('#mainTabs .nav-link').forEach((a, i) => {
         a.classList.toggle('active', i === 0);
         a.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
       });
-      document.querySelectorAll('.filter-chip').forEach((b, i) => {
-        b.classList.toggle('active', i === 0);
-        b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-      });
+      syncTagChipStates();
       renderViews();
     }
 
@@ -1043,24 +1073,41 @@
       return '';
     }
 
+    function getVenuePublisher(v) {
+      const hay = `${v.name || ''} ${v.full_name || ''} ${v.location || ''} ${v.template_note || ''} ${v.website || ''}`;
+      if (/\bIEEE\b/i.test(hay)) return 'pub_ieee';
+      if (/Elsevier|sciencedirect\.com|elsarticle/i.test(hay)) return 'pub_elsevier';
+      return 'pub_other';
+    }
+
     function getFilteredAndSorted() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const sortMode = document.getElementById('sortSelect').value || 'default';
       const probes = STATE.probes || {};
+      const pubTags = ['pub_ieee', 'pub_elsevier', 'pub_other'].filter(t => ACTIVE_TAGS.has(t));
+      const casTags = ['q1', 'q2'].filter(t => ACTIVE_TAGS.has(t));
+      const ccfTags = ['ccfa', 'ccfb'].filter(t => ACTIVE_TAGS.has(t));
 
       let list = (STATE.venues || []).filter(v => {
         if (CURRENT_TAB === 'journal' && v.kind !== 'journal') return false;
         if (CURRENT_TAB === 'conference' && v.kind !== 'conference') return false;
         if (CURRENT_TAB === 'starred' && !v.starred && !(v.user_status || '').includes('已投')) return false;
 
-        if (CURRENT_TAG === 'xd1' && v.xidian_class !== '1类') return false;
-        if (CURRENT_TAG === 'xdlock' && !v.xidian_locked_1) return false;
-        if (CURRENT_TAG === 'q1' && !(v.cas_tier || '').includes('1区')) return false;
-        if (CURRENT_TAG === 'ccfa' && !/\bCCF\s*A\b/i.test(v.ccf || '')) return false;
-        if (CURRENT_TAG === 'ccfb' && !/\bCCF\s*B\b/i.test(v.ccf || '')) return false;
-        if (CURRENT_TAG === 'ccfab' && !/\bCCF\s*[AB]\b/i.test(v.ccf || '')) return false;
-        if (CURRENT_TAG === 'fast' && !v.dec_fast_cny) return false;
-        if (CURRENT_TAG === 'eu' && !v.is_europe) return false;
+        if (pubTags.length > 0 && !pubTags.includes(getVenuePublisher(v))) return false;
+        if (ACTIVE_TAGS.has('xd1') && v.xidian_class !== '1类') return false;
+        if (ACTIVE_TAGS.has('xdlock') && !v.xidian_locked_1) return false;
+        if (casTags.length > 0) {
+          const cas = v.cas_tier || '';
+          const matchCas = (casTags.includes('q1') && cas.includes('1区')) || (casTags.includes('q2') && cas.includes('2区'));
+          if (!matchCas) return false;
+        }
+        if (ccfTags.length > 0) {
+          const ccf = v.ccf || '';
+          const matchCcf = (ccfTags.includes('ccfa') && /\bCCF\s*A\b/i.test(ccf)) || (ccfTags.includes('ccfb') && /\bCCF\s*B\b/i.test(ccf));
+          if (!matchCcf) return false;
+        }
+        if (ACTIVE_TAGS.has('fast') && !v.dec_fast_cny) return false;
+        if (ACTIVE_TAGS.has('eu') && !v.is_europe) return false;
 
         if (q) {
           const hay = `${v.name} ${v.full_name} ${v.xidian_tier || ''} ${v.cas_tier} ${v.ccf} ${v.ccf_2026_note || ''} ${v.acceptance_rate || ''} ${v.acceptance_rate_detail || ''} ${v.intro || ''} ${v.issn || ''} ${v.location || ''} ${v.user_note || ''} ${v.strategy || ''}`.toLowerCase();
@@ -1122,8 +1169,9 @@
     function renderViews() {
       const list = getFilteredAndSorted();
       const total = (STATE.venues || []).length;
-      const hasFilter = CURRENT_TAB !== 'all' || CURRENT_TAG !== 'all' || (document.getElementById('searchInput').value || '').trim() !== '' || document.getElementById('sortSelect').value !== 'default';
-      document.getElementById('resultCountText').textContent = `当前显示 ${list.length} / ${total} 个目标`;
+      const hasFilter = CURRENT_TAB !== 'all' || ACTIVE_TAGS.size > 0 || (document.getElementById('searchInput').value || '').trim() !== '' || document.getElementById('sortSelect').value !== 'default';
+      const activeDesc = ACTIVE_TAGS.size > 0 ? ` · 已选多选：${[...ACTIVE_TAGS].map(t => TAG_LABELS[t] || t).join(' + ')}` : ' · 支持多选组合（如 西电1类 + Elsevier / IEEE）';
+      document.getElementById('resultCountText').textContent = `当前显示 ${list.length} / ${total} 个目标${activeDesc}`;
       document.getElementById('btnClearFilters').classList.toggle('d-none', !hasFilter);
 
       renderDesktopTable(list);
