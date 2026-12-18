@@ -1,7 +1,7 @@
 {
   "meta": {
     "project": "3D-Perception-Radar",
-    "paper_title": "V1 RaVer3D (T-IM) · V2 Keel (T-ITS) · V3 V2X-PhysShield (TMC) · V4 OccShield (TPAMI/T-RO)",
+    "paper_title": "V1 RaVer3D (ESWA · T-IM保留) · V2 Keel (T-ITS) · V3 V2X-PhysShield (TMC) · V4 OccShield (TPAMI/T-RO)",
     "target_submit_window": "2026-12-25",
     "cny_date": "2027-02-06",
     "xidian_doc_ref": "西电〔2025〕1号高水平期刊目录 + 〔2023〕1号国际会议目录 · 已同步 CCF 第七版（2026年3月）",
@@ -11,11 +11,47 @@
   },
   "venues": [
     {
+      "id": "eswa",
+      "name": "ESWA",
+      "full_name": "Expert Systems with Applications (Elsevier)",
+      "kind": "journal",
+      "priority": "S",
+      "starred": true,
+      "xidian_tier": "西电1类 (凭中科院1区 Top)",
+      "xidian_locked_1": false,
+      "xidian_class": "1类",
+      "cas_tier": "中科院 1区 Top",
+      "ccf": "CCF C (人工智能)",
+      "ccf_2026_note": "CCF 2026第7版 C类",
+      "acceptance_rate": "约 25–30%",
+      "acceptance_rate_num": 27.0,
+      "acceptance_rate_type": "参考估值",
+      "acceptance_rate_detail": "Elsevier 官方未公布固定百分比；学界与社区统计约 25%–30%（均值约 27%），年发文量 3,000–4,000+，重消融与跨数据集验证。",
+      "intro": "Elsevier 人工智能与智能决策系统巨无霸旗舰期刊，稳居中科院计算机科学大类 1 区 Top（最新 IF = 9.4，OpenAlex h-index 高达 397），在西电凭中科院 1 区认 1 类贡献度（80 分）。年发文量近 4,000 篇、审稿规范（Elsevier 官方投稿至录用均值 147 天），收录大量多模态 3D 目标检测与传感融合实证长文。",
+      "issn": "0957-4174",
+      "review_cycle": "一审 1.5–3 月 / 官方录用 ~147 天",
+      "dec_fast_cny": true,
+      "deadline": null,
+      "deadline_label": "滚动开放 (V1 当前首选 · 12月可投)",
+      "location": "Elsevier",
+      "is_europe": false,
+      "website": "https://www.sciencedirect.com/journal/expert-systems-with-applications",
+      "submit_url": "https://www.editorialmanager.com/eswa/default.aspx",
+      "template_note": "Elsevier elsarticle 双栏/单栏 (长文友好)",
+      "user_status": "主攻首投",
+      "user_note": "V1 RaVer3D 当前主攻首选（替代短期停收的 T-IM）：中科院 1区 Top 拿西电 1 类 (80分) + 平均 4–6 个月冲 2027 综测。",
+      "strategy": "若 T-IM 停收窗口过长，切 elsarticle 模板补 Highlights 与 2 句智能驾驶安全决策语境直投 ESWA，无需新增训练。",
+      "papers": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
       "id": "ieee-tim",
       "name": "IEEE T-IM",
       "full_name": "IEEE Transactions on Instrumentation and Measurement",
       "kind": "journal",
-      "priority": "S",
+      "priority": "A",
       "starred": true,
       "xidian_tier": "西电1类 (推荐表#31·宝藏快刊)",
       "xidian_locked_1": true,
@@ -30,17 +66,17 @@
       "intro": "IEEE 仪器与测量学会旗舰汇刊（非 CCF，最新 IF ≈ 7.0–7.5，中科院工程技术 2 区），在西电〔2025〕1号工学推荐 1 类表 #31 直接锁定 1 类贡献度。对 4D 雷达传感与多模态测量高度对口；官网统计首次决定均值 ~34 天（外审一审 1.5–2.5 月）、投稿到在线出版 ~5.1 月，LetPub 含大修/拒稿重投全流程均值约 6.8 月。常规 8 页免费，超页强制收费。",
       "issn": "0018-9456",
       "review_cycle": "一审 1.5–2.5 月 / 录用 5–7 月",
-      "dec_fast_cny": true,
+      "dec_fast_cny": false,
       "deadline": null,
-      "deadline_label": "滚动投稿 (全年连续出版)",
+      "deadline_label": "短期停收 · 保留跟踪恢复",
       "location": "IEEE IMS",
       "is_europe": false,
       "website": "https://ieee-ims.org/publication/ieee-tim",
       "submit_url": "https://www.editorialmanager.com/tim",
       "template_note": "IEEEtran 双栏 (8页免费·超页$220–$265/页)",
-      "user_status": "排版准备中",
-      "user_note": "🎯【Paper #1 · RaVer3D 计划主投】西电推荐1类 #31 锁死 1 类！官方常规录用率 ~23.4%，一审快（1.5–2.5月），全流程录用约 5–7 月（LetPub 均值 6.8 月，注意 8 页以上收超页费）。",
-      "strategy": "Paper #1（RaVer3D）已定稿直接投递，稳妥保底、快速拿西电 1 类录用；紧扣“4D 雷达测量与传感融合”Scope 并控制页数预算。",
+      "user_status": "暂停收稿(保留)",
+      "user_note": "⚠️ T-IM 短期暂停收稿，保留监控等待重开；V1 RaVer3D 当前首投已切换至 ESWA（1区 Top，4–6个月）。",
+      "strategy": "西电 1 类 #31 宝藏快刊，待官网恢复收稿后可随时重新启用。",
       "papers": [
         "V1",
         "V2"
@@ -410,38 +446,6 @@
       ]
     },
     {
-      "id": "eswa",
-      "name": "ESWA",
-      "full_name": "Expert Systems with Applications (Elsevier)",
-      "kind": "journal",
-      "priority": "S",
-      "starred": true,
-      "xidian_tier": "西电1类 (凭中科院1区 Top)",
-      "xidian_locked_1": false,
-      "xidian_class": "1类",
-      "cas_tier": "中科院 1区 Top",
-      "ccf": "CCF C (人工智能)",
-      "ccf_2026_note": "CCF 2026第7版 C类",
-      "acceptance_rate": "约 25–30%",
-      "acceptance_rate_num": 27.0,
-      "acceptance_rate_type": "参考估值",
-      "acceptance_rate_detail": "Elsevier 官方未公布固定百分比；学界与社区统计约 25%–30%（均值约 27%），年发文量 3,000–4,000+，重消融与跨数据集验证。",
-      "intro": "Elsevier 人工智能与智能决策系统巨无霸旗舰期刊，稳居中科院计算机科学大类 1 区 Top（最新 IF = 9.4，OpenAlex h-index 高达 397），在西电凭中科院 1 区认 1 类贡献度（80 分）。年发文量近 4,000 篇、审稿规范（Elsevier 官方投稿至录用均值 147 天），收录大量多模态 3D 目标检测与传感融合实证长文。",
-      "issn": "0957-4174",
-      "review_cycle": "一审 1.5–3 月 / 官方录用 ~147 天",
-      "dec_fast_cny": true,
-      "deadline": null,
-      "deadline_label": "滚动投稿 (高频连续分卷)",
-      "location": "Elsevier",
-      "is_europe": false,
-      "website": "https://www.sciencedirect.com/journal/expert-systems-with-applications",
-      "submit_url": "https://www.editorialmanager.com/eswa/default.aspx",
-      "template_note": "Elsevier elsarticle 双栏/单栏 (长文友好)",
-      "user_status": "重点备选",
-      "user_note": "🔥【RaVer3D 不等 T-IM 时的 Elsevier 首选】中科院 1区 Top (IF 9.4) + 西电 1类 80 分！官方录用 147 天、难度与 T-IM 基本持平，极吃双平台+重消融+物理误差分析长文。",
-      "strategy": "若 T-IM 停收窗口过长，切 elsarticle 模板补 Highlights 与 2 句智能驾驶安全决策语境直投 ESWA，无需新增训练。"
-    },
-    {
       "id": "applied-soft-comp",
       "name": "Applied Soft Computing",
       "full_name": "Applied Soft Computing (Elsevier)",
@@ -470,8 +474,12 @@
       "submit_url": "https://www.editorialmanager.com/asoc/default.aspx",
       "template_note": "Elsevier elsarticle (传统订阅免版面费)",
       "user_status": "重点备选",
-      "user_note": "⭐【RaVer3D 稳健硬锁 1类备选】西电推荐表 #7 硬锁 80 分 + 二区 Top (IF 7.8，不水)！近期刚发 HoGCNs / MGF-Det（可靠性门控融合），与 RaVer3D 退化鲁棒主线极契合，无需补实验。",
-      "strategy": "排在 T-IM、ESWA 之后的稳健西电硬锁一类备选，比依赖分区的期刊政策更稳、比 Neurocomputing 口碑更硬。"
+      "user_note": "西电 2025 推荐表(p.7) + 中科院 1区 Top 双重锁死 1 类（80分），与 ESWA/KBS 模板通用。",
+      "strategy": "排在 T-IM、ESWA 之后的稳健西电硬锁一类备选，比依赖分区的期刊政策更稳、比 Neurocomputing 口碑更硬。",
+      "papers": [
+        "V1",
+        "V2"
+      ]
     },
     {
       "id": "eaai",
@@ -503,7 +511,11 @@
       "template_note": "Elsevier elsarticle (长文友好)",
       "user_status": "重点备选",
       "user_note": "【RaVer3D 工程 AI 1区 Top 备选】DSFusion（VoD+TJ4D 4D雷达+相机）同刊，方向极配，但官方投稿至录用 207 天明显慢于 ESWA (147天)。",
-      "strategy": "作 ESWA / ASOC 之后的 1 区 Top 备选，若投此刊需在相关工作明确区分 DSFusion。"
+      "strategy": "作 ESWA / ASOC 之后的 1 区 Top 备选，若投此刊需在相关工作明确区分 DSFusion。",
+      "papers": [
+        "V1",
+        "V2"
+      ]
     },
     {
       "id": "kbs",
@@ -533,9 +545,13 @@
       "website": "https://www.sciencedirect.com/journal/knowledge-based-systems",
       "submit_url": "https://www.editorialmanager.com/knosys/default.aspx",
       "template_note": "Elsevier elsarticle",
-      "user_status": "待评估",
-      "user_note": "中科院 1区 Top (IF 8.0) + 158 天较快！但审稿人可能追问“为何固定类别路由而非自适应学习”（易触及 V1 与 Keel 边界），故排在 ESWA / ASOC 后。",
-      "strategy": "若投 KBS，需强化“几何先验与类别传感先验如何约束信息传播”的知识引导叙事。"
+      "user_status": "重点备选",
+      "user_note": "V1 RaVer3D 备选 1：同 Elsevier 模板零改版，1区 Top 口碑硬且 4–6 个月效率高。",
+      "strategy": "若投 KBS，需强化“几何先验与类别传感先验如何约束信息传播”的知识引导叙事。",
+      "papers": [
+        "V1",
+        "V2"
+      ]
     },
     {
       "id": "aei",
@@ -567,7 +583,11 @@
       "template_note": "Elsevier elsarticle",
       "user_status": "待评估",
       "user_note": "中科院工程技术 1区 Top（认西电 1类 80 分），接收智能工程感知与三维点云视觉融合，契合度略低于 ESWA/EAAI，可作补充备选。",
-      "strategy": "若走 Elsevier 工程大类 1 区通道，作为 ESWA / EAAI 之外的工程信息学补充备选。"
+      "strategy": "若走 Elsevier 工程大类 1 区通道，作为 ESWA / EAAI 之外的工程信息学补充备选。",
+      "papers": [
+        "V1",
+        "V2"
+      ]
     },
     {
       "id": "info-sciences",
@@ -599,7 +619,11 @@
       "template_note": "Elsevier elsarticle",
       "user_status": "待评估",
       "user_note": "西电推荐1类 #42 + CCF B（官方录用 170 天），需更突出方法普适性，排在 ESWA / ASOC 之后作备选。",
-      "strategy": "硬锁西电一类 + CCF B 备选，投稿前需强化通用方法论表述。"
+      "strategy": "硬锁西电一类 + CCF B 备选，投稿前需强化通用方法论表述。",
+      "papers": [
+        "V1",
+        "V2"
+      ]
     },
     {
       "id": "ieee-tiv",
@@ -644,8 +668,8 @@
       "name": "Neurocomputing",
       "full_name": "Neurocomputing (Elsevier)",
       "kind": "journal",
-      "priority": "A",
-      "starred": true,
+      "priority": "C",
+      "starred": false,
       "xidian_tier": "西电1类 (推荐表#57·宝藏刊)",
       "xidian_locked_1": true,
       "xidian_class": "1类",
@@ -667,13 +691,10 @@
       "website": "https://www.sciencedirect.com/journal/neurocomputing",
       "submit_url": "https://www.editorialmanager.com/neucom/default.aspx",
       "template_note": "Elsevier elsarticle",
-      "user_status": "待评估",
-      "user_note": "🔥 西电推荐1类 #58 隐藏宝藏！中稿率约30–40%在1类刊中最友好，审稿快且3D目标检测接收量大。",
+      "user_status": "暂不考虑",
+      "user_note": "口碑偏水，已移出 V1 RaVer3D 推荐清单（改用 ESWA / KBS / ASOC / T-MECH）。",
       "strategy": "冲刺 T-ITS / TCSVT / TMM / Info. Fusion 后的最强高把握 1 类兜底底牌，与 T-IM (#31) 组成快审双保险。",
-      "papers": [
-        "V1",
-        "V2"
-      ]
+      "papers": []
     },
     {
       "id": "ieee-iotj",
