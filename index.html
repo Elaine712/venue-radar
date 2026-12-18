@@ -290,6 +290,99 @@
       .mobile-metric-grid { grid-template-columns: 1fr; gap: 0.4rem; }
       .modal-footer { gap: 0.5rem; }
     }
+
+    /* My Submissions Tracker Panel */
+    .sub-card {
+      border: 1px solid var(--tblr-border-color);
+      border-top: 3px solid var(--tblr-primary);
+      border-radius: 10px;
+      background: var(--tblr-bg-surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sub-card:hover { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }
+    .sub-card.stage-prep { border-top-color: #64748b; }
+    .sub-card.stage-ready { border-top-color: #f76707; }
+    .sub-card.stage-submitted { border-top-color: #206bc4; }
+    .sub-card.stage-editor { border-top-color: #4263eb; }
+    .sub-card.stage-review { border-top-color: #0ca678; }
+    .sub-card.stage-rrc { border-top-color: #7048e8; }
+    .sub-card.stage-rev { border-top-color: #f59f00; }
+    .sub-card.stage-accepted { border-top-color: #2fb344; }
+    .sub-card.stage-rejected { border-top-color: #d63939; }
+
+    .sub-metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      background: var(--radar-metric-bg);
+      border: 1px solid var(--tblr-border-color);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+    }
+    .sub-stepper {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .sub-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .sub-step-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--radar-chip-border);
+      transition: background-color 0.2s ease;
+    }
+    .sub-step.done .sub-step-bar { background: #2fb344; }
+    .sub-step.current .sub-step-bar { background: var(--tblr-primary); }
+    .sub-step.rejected .sub-step-bar { background: #d63939; }
+    .sub-step-lbl {
+      font-size: 0.64rem;
+      color: var(--tblr-secondary-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .sub-step.current .sub-step-lbl { color: var(--tblr-primary); font-weight: 700; }
+    .sub-step.done .sub-step-lbl { color: #2fb344; font-weight: 600; }
+
+    .sub-timeline {
+      border-left: 2px solid var(--radar-chip-border);
+      padding-left: 0.7rem;
+      margin-left: 0.25rem;
+    }
+    .sub-tl-item {
+      position: relative;
+      padding-bottom: 0.45rem;
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+    .sub-tl-item:last-child { padding-bottom: 0; }
+    .sub-tl-item::before {
+      content: "";
+      position: absolute;
+      left: -0.96rem;
+      top: 0.34rem;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tblr-primary);
+    }
+    .sub-id-pill {
+      cursor: pointer;
+      user-select: all;
+      font-size: 0.75rem;
+    }
+    @media (max-width: 575.98px) {
+      .sub-metric-row { grid-template-columns: 1fr 1fr; }
+      .sub-step-lbl { font-size: 0.58rem; }
+    }
   </style>
 </head>
 <body>
@@ -446,7 +539,7 @@
             </button>
             <div id="strategyPanel" class="collapse border-top">
               <div class="card-body py-2 px-3 small text-secondary lh-base">
-                <div class="mb-1"><strong>① 四篇最终共识路线（西电一类为硬性底线，未录用前均存在客观不确定性）：</strong><span class="text-primary fw-semibold">V1 RaVer3D → <code>ESWA</code></span>（16p 双盲包已封板；备选 <code>T-IM</code> [12.19–01.04暂停] → <code>ASOC</code> → <code>EAAI</code>[须改单栏]）；<span class="text-primary fw-semibold">V2 Keel (R38) → <code>ASOC</code>（推荐表#7直接一类，2区但有2026同领域先例）或确认范围风险后的 <code>T-ITS</code></span>（备选 <code>EAAI</code> / 提前定夺 <code>TCSVT</code>≤14页）；<span class="text-success fw-semibold">V3 Sieve (R9 15p已定稿) → 直投 <code>IEEE TMC</code></span>（CCF A；备选 <code>TIFS</code> / <code>Inf.Fusion</code>）；<span class="text-danger fw-semibold">V4 OccShield → <code>Information Fusion</code> / <code>ICCV 2027</code></span>（待 4B/4C 完整后再定是否冲 <code>TPAMI</code>）。</div>
+                <div class="mb-1"><strong>① 四篇最终共识路线（西电一类为硬性底线，未录用前均存在客观不确定性）：</strong><span class="text-success fw-semibold">V1 RaVer3D → 已正式投 <code>ESWA</code>（ESWA-D-26-54108 · 2026-12-18）</span>（备选 <code>T-IM</code> / <code>ASOC</code>）；<span class="text-primary fw-semibold">V2 Keel (R38) → <code>ASOC</code>（推荐表#7直接一类，2区但有2026同领域先例）或确认范围风险后的 <code>T-ITS</code></span>（备选 <code>EAAI</code> / 提前定夺 <code>TCSVT</code>≤14页）；<span class="text-primary fw-semibold">V3 Sieve (R9 15p已定稿) → 直投 <code>IEEE TMC</code></span>（CCF A；备选 <code>TIFS</code> / <code>Inf.Fusion</code>）；<span class="text-danger fw-semibold">V4 OccShield → <code>Information Fusion</code> / <code>ICCV 2027</code></span>（待 4B/4C 完整后再定是否冲 <code>TPAMI</code>）。</div>
                 <div class="mb-1"><strong>② 西电目录与杭研院综测实核红线：</strong>期刊<strong>录用通知即计分</strong>（80分，成果窗口 9.1–次年8.31），会议还需缴费/邀请/参会证明；硬条件：<strong>一作或二作须为系统导师/唯一指导老师</strong>。注意：西电目录约两年动态调整，任何刊物不承诺永久锁定一类；依赖分区的期刊（ESWA/KBS/EAAI/Inf.Fusion）须核实当年学院采信的分区口径；已剔除不贴合的 <code>AEI</code>（须显式工程知识表达）与 <code>T-MECH</code>（超11页退回）。</div>
                 <div><strong>③ 2027–2028 顶会提醒（32 场，支持 V1–V4 一键筛选）：</strong><code>ICCV 2027</code>、<code>ACM MM 2027</code>、<code>MobiCom 2027</code>、<code>NDSS 2028</code>、<code>NeurIPS 2027</code> 当前官方主会截稿日多为 <strong>TBD/历史预测</strong>，仅作内部筹备排期、不可承诺 2027 暑期前必出结果；四篇中仅 <strong>V4 OccShield</strong> 最值得优先考虑 <code>ICCV 2027</code>，其余三篇均以成熟期刊稿首投优先。</div>
               </div>
@@ -474,31 +567,41 @@
                   </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                  <button type="button" class="nav-link" role="tab" aria-selected="false" onclick="setTab('starred', this)">
+                  <button type="button" class="nav-link" role="tab" aria-selected="false" data-tab="starred" onclick="setTab('starred', this)">
                     <i class="ti ti-star-filled text-warning me-1"></i>关注/已投 <span class="badge bg-yellow-lt ms-1" id="cntStar">0</span>
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button type="button" class="nav-link" role="tab" aria-selected="false" data-tab="submissions" onclick="setTab('submissions', this)">
+                    <i class="ti ti-rocket text-primary me-1"></i>我的投稿进度 <span class="badge bg-primary-lt ms-1" id="cntSubs">1/4</span>
                   </button>
                 </li>
               </ul>
             </div>
 
             <!-- Filter Pills + Search + Sort Toolbar -->
-            <div class="card-body border-bottom py-2 px-2 px-md-3">
+            <div id="venueFilterBar" class="card-body border-bottom py-2 px-2 px-md-3">
               <div class="row g-2 align-items-center">
-                <div class="col-12 col-lg-7">
-                  <div class="scroll-strip filter-strip" role="group" aria-label="快捷筛选标签">
-                    <button type="button" class="filter-chip active" data-tag="all" aria-pressed="true" onclick="setTag('all', this)">全部</button>
-                    <button type="button" class="filter-chip" data-tag="v1" aria-pressed="false" onclick="setTag('v1', this)">V1 RaVer3D</button>
-                    <button type="button" class="filter-chip" data-tag="v2" aria-pressed="false" onclick="setTag('v2', this)">V2 Keel</button>
-                    <button type="button" class="filter-chip" data-tag="v3" aria-pressed="false" onclick="setTag('v3', this)">V3 Sieve</button>
-                    <button type="button" class="filter-chip" data-tag="v4" aria-pressed="false" onclick="setTag('v4', this)">V4 OccShield</button>
-                    <button type="button" class="filter-chip" data-tag="xd1" aria-pressed="false" onclick="setTag('xd1', this)">西电 1 类</button>
-                    <button type="button" class="filter-chip" data-tag="xdlock" aria-pressed="false" onclick="setTag('xdlock', this)">推荐表锁死1类</button>
-                    <button type="button" class="filter-chip" data-tag="fast" aria-pressed="false" onclick="setTag('fast', this)">12月投·快审</button>
-                    <button type="button" class="filter-chip" data-tag="q1" aria-pressed="false" onclick="setTag('q1', this)">中科院 1区</button>
-                    <button type="button" class="filter-chip" data-tag="ccfa" aria-pressed="false" onclick="setTag('ccfa', this)">CCF A (2026)</button>
-                    <button type="button" class="filter-chip" data-tag="ccfb" aria-pressed="false" onclick="setTag('ccfb', this)">CCF B (2026)</button>
-                    <button type="button" class="filter-chip" data-tag="ccfab" aria-pressed="false" onclick="setTag('ccfab', this)">CCF A/B</button>
-                    <button type="button" class="filter-chip" data-tag="eu" aria-pressed="false" onclick="setTag('eu', this)">欧洲 A/B</button>
+                <div class="col-12 col-lg-8">
+                  <div id="filterStrip" class="scroll-strip filter-strip" role="group" aria-label="多选组合筛选标签">
+                    <button type="button" class="filter-chip active" data-tag="all" aria-pressed="true" onclick="toggleTag('all', this)">全部</button>
+                    <button type="button" class="filter-chip" data-tag="v1" aria-pressed="false" onclick="toggleTag('v1', this)">V1 RaVer3D</button>
+                    <button type="button" class="filter-chip" data-tag="v2" aria-pressed="false" onclick="toggleTag('v2', this)">V2 Keel</button>
+                    <button type="button" class="filter-chip" data-tag="v3" aria-pressed="false" onclick="toggleTag('v3', this)">V3 Sieve</button>
+                    <button type="button" class="filter-chip" data-tag="v4" aria-pressed="false" onclick="toggleTag('v4', this)">V4 OccShield</button>
+                    <span class="text-muted opacity-50 align-self-center px-1" aria-hidden="true">|</span>
+                    <button type="button" class="filter-chip" data-tag="pub_ieee" aria-pressed="false" onclick="toggleTag('pub_ieee', this)">IEEE</button>
+                    <button type="button" class="filter-chip" data-tag="pub_elsevier" aria-pressed="false" onclick="toggleTag('pub_elsevier', this)">Elsevier</button>
+                    <button type="button" class="filter-chip" data-tag="pub_other" aria-pressed="false" onclick="toggleTag('pub_other', this)">Springer / 其他</button>
+                    <span class="text-muted opacity-50 align-self-center px-1" aria-hidden="true">|</span>
+                    <button type="button" class="filter-chip" data-tag="xd1" aria-pressed="false" onclick="toggleTag('xd1', this)">西电 1 类</button>
+                    <button type="button" class="filter-chip" data-tag="xdlock" aria-pressed="false" onclick="toggleTag('xdlock', this)">推荐表锁死1类</button>
+                    <button type="button" class="filter-chip" data-tag="fast" aria-pressed="false" onclick="toggleTag('fast', this)">12月投·快审</button>
+                    <button type="button" class="filter-chip" data-tag="q1" aria-pressed="false" onclick="toggleTag('q1', this)">中科院 1区</button>
+                    <button type="button" class="filter-chip" data-tag="ccfa" aria-pressed="false" onclick="toggleTag('ccfa', this)">CCF A (2026)</button>
+                    <button type="button" class="filter-chip" data-tag="ccfb" aria-pressed="false" onclick="toggleTag('ccfb', this)">CCF B (2026)</button>
+                    <button type="button" class="filter-chip" data-tag="ccfab" aria-pressed="false" onclick="toggleTag('ccfab', this)">CCF A/B</button>
+                    <button type="button" class="filter-chip" data-tag="eu" aria-pressed="false" onclick="toggleTag('eu', this)">欧洲 A/B</button>
                   </div>
                 </div>
                 <div class="col-12 col-lg-4">
@@ -524,7 +627,7 @@
             </div>
 
             <!-- Desktop Table View (>= 992px) -->
-            <div class="table-responsive d-none d-lg-block">
+            <div id="venueTableWrap" class="table-responsive d-none d-lg-block">
               <table class="table table-vcenter card-table table-hover table-sticky radar-table mb-0">
                 <thead>
                   <tr>
@@ -550,7 +653,7 @@
             </div>
 
             <!-- Mobile & Tablet Card View (< 992px) -->
-            <div class="d-lg-none p-2 p-sm-3">
+            <div id="venueCardsWrap" class="d-lg-none p-2 p-sm-3">
               <div id="venueCards" class="d-flex flex-column gap-2">
                 <div class="venue-card">
                   <div class="skel-bar mb-2" style="width: 55%;"></div>
@@ -563,6 +666,33 @@
                   <div class="skel-bar" style="width: 45%;"></div>
                 </div>
               </div>
+            </div>
+
+            <!-- My Submissions Tracker Pane -->
+            <div id="submissionsPane" class="d-none p-2 p-sm-3">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="badge bg-primary text-white py-1 px-2" id="subSummarySubmitted">已投 1 / 4 篇</span>
+                  <span class="badge bg-azure-lt py-1 px-2" id="subSummaryActive">审稿/编辑中 1 篇</span>
+                  <span class="text-secondary small" id="subSummaryLongest">自动实时计算已等待天数 · 状态存浏览器本地，支持 JSON 跨端导入导出</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openSubModal(null)">
+                    <i class="ti ti-plus me-1"></i>新增论文
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="exportSubsBackup()">
+                    <i class="ti ti-download me-1"></i>导出进度
+                  </button>
+                  <label class="btn btn-outline-secondary btn-sm mb-0" style="cursor:pointer;">
+                    <i class="ti ti-upload me-1"></i>导入进度
+                    <input type="file" accept=".json" class="d-none" onchange="importSubsBackup(this)" />
+                  </label>
+                  <button type="button" class="btn btn-outline-danger btn-sm" onclick="resetSubmissions()" title="恢复默认 4 篇初始进度">
+                    <i class="ti ti-restore me-1"></i>重置
+                  </button>
+                </div>
+              </div>
+              <div id="submissionsGrid" class="row g-3"></div>
             </div>
 
             <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2 text-secondary small px-2 px-md-3">
@@ -752,9 +882,99 @@
     </div>
   </div>
 
+  <!-- Edit / Add Submission Progress Modal -->
+  <div class="modal modal-blur fade" id="subModal" tabindex="-1" aria-labelledby="subModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="subModalTitle">更新论文投稿进度</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2">
+            <div class="col-4 col-sm-3">
+              <label for="sCode" class="form-label small mb-1">编号</label>
+              <input id="sCode" class="form-control form-control-sm" placeholder="V1 / V5" />
+            </div>
+            <div class="col-8 col-sm-5">
+              <label for="sTitle" class="form-label small mb-1">论文简称 *</label>
+              <input id="sTitle" class="form-control form-control-sm" placeholder="RaVer3D" />
+            </div>
+            <div class="col-12 col-sm-4">
+              <label for="sStage" class="form-label small mb-1">当前阶段 *</label>
+              <select id="sStage" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="sVenue" class="form-label small mb-1">投稿期刊 / 会议 *</label>
+              <input id="sVenue" class="form-control form-control-sm" placeholder="Elsevier ESWA（中科院1区 Top / 西电1类）" />
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="sMsId" class="form-label small mb-1">稿件编号（Manuscript Number）</label>
+              <input id="sMsId" class="form-control form-control-sm mono-num" placeholder="如 ESWA-D-26-54108" />
+            </div>
+            <div class="col-6 col-sm-4">
+              <label for="sSubDate" class="form-label small mb-1">首次投稿日期</label>
+              <input id="sSubDate" type="date" class="form-control form-control-sm mono-num" />
+            </div>
+            <div class="col-6 col-sm-4">
+              <label for="sUpdDate" class="form-label small mb-1">最近状态变动日</label>
+              <input id="sUpdDate" type="date" class="form-control form-control-sm mono-num" />
+            </div>
+            <div class="col-12 col-sm-4">
+              <label for="sPortalName" class="form-label small mb-1">主入口按钮文字</label>
+              <input id="sPortalName" class="form-control form-control-sm" placeholder="EM 后台 / IEEE Portal" />
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="sPortalUrl" class="form-label small mb-1">投稿系统后台链接</label>
+              <input id="sPortalUrl" class="form-control form-control-sm" placeholder="https://www.editorialmanager.com/eswa/Default.aspx" />
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="sTrackUrl" class="form-label small mb-1">Elsevier Track / 进度直链（送审后粘贴）</label>
+              <input id="sTrackUrl" class="form-control form-control-sm" placeholder="https://track.authorhub.elsevier.com/?uuid=..." />
+            </div>
+            <div class="col-4">
+              <label for="sRevInv" class="form-label small mb-1">邀请审稿人</label>
+              <input id="sRevInv" type="number" min="0" class="form-control form-control-sm mono-num" placeholder="选填" />
+            </div>
+            <div class="col-4">
+              <label for="sRevAcc" class="form-label small mb-1">已接受审稿</label>
+              <input id="sRevAcc" type="number" min="0" class="form-control form-control-sm mono-num" placeholder="选填" />
+            </div>
+            <div class="col-4">
+              <label for="sRevDone" class="form-label small mb-1">已返回意见</label>
+              <input id="sRevDone" type="number" min="0" class="form-control form-control-sm mono-num" placeholder="选填" />
+            </div>
+            <div class="col-12">
+              <label for="sNote" class="form-label small mb-1">备注（备选刊 / 审稿要点）</label>
+              <input id="sNote" class="form-control form-control-sm" placeholder="如：备选 T-IM / ASOC，或一审关键修改点" />
+            </div>
+            <div class="col-12 mt-2">
+              <div class="border rounded p-2 bg-body-tertiary">
+                <label class="form-check form-check-inline mb-2 small fw-semibold">
+                  <input id="sAppendMs" class="form-check-input" type="checkbox" checked />
+                  <span class="form-check-label">保存时自动追加一条里程碑记录（使用下方说明）</span>
+                </label>
+                <input id="sMsNote" class="form-control form-control-sm" placeholder="例如：状态更新为 With Editor / Under Review，已邀请 4 位审稿人" />
+              </div>
+            </div>
+            <div class="col-12 mt-2" id="sMilestonesBox"></div>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button id="sDeleteBtn" type="button" class="btn btn-outline-danger btn-sm touch-btn d-none" onclick="deleteSubModal()">删除此条</button>
+          <div class="d-flex gap-2 ms-auto">
+            <button type="button" class="btn btn-secondary btn-sm touch-btn" data-bs-dismiss="modal">取消</button>
+            <button type="button" class="btn btn-primary btn-sm touch-btn" onclick="saveSubModal()">保存进度</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta21/dist/js/tabler.min.js"></script>
   <script>
     const LS_KEY = 'venue_radar_overrides_v2';
+    const LS_SUBS_KEY = 'venue_radar_submissions_v1';
     const STRATEGY_KEY = 'venue_radar_strategy_open';
     let IS_LOCAL_API = false;
     let STATE = { meta: {}, venues: [], probes: {}, last_full_refresh: null };
@@ -762,19 +982,122 @@
     let CURRENT_TAB = 'all';
     const ACTIVE_TAGS = new Set();
     let MODAL_VID = null;
+    let EDITING_SUB_ID = null;
     const TAG_LABELS = {
+      v1: 'V1 RaVer3D',
+      v2: 'V2 Keel',
+      v3: 'V3 Sieve',
+      v4: 'V4 OccShield',
       pub_ieee: 'IEEE',
       pub_elsevier: 'Elsevier',
-      pub_other: 'Springer/Wiley/其他',
+      pub_other: 'Springer/其他',
       xd1: '西电1类',
       xdlock: '推荐表锁死1类',
       q1: '中科院1区',
       q2: '中科院2区',
       ccfa: 'CCF A',
       ccfb: 'CCF B',
+      ccfab: 'CCF A/B',
       fast: '12月投·快审',
       eu: '欧洲A/B',
     };
+
+    const SUB_STAGES = [
+      { key: 'In Preparation', label: '实验/撰写中', badge: 'bg-secondary-lt text-secondary', cardCls: 'stage-prep', step: 0, submitted: false, active: false },
+      { key: 'Manuscript Ready', label: '已定稿待投', badge: 'bg-orange-lt text-orange', cardCls: 'stage-ready', step: 0, submitted: false, active: false },
+      { key: 'Submitted to Journal', label: '已投稿 Submitted', badge: 'bg-primary text-white', cardCls: 'stage-submitted', step: 1, submitted: true, active: true },
+      { key: 'With Editor', label: 'With Editor 编辑处理', badge: 'bg-indigo text-white', cardCls: 'stage-editor', step: 2, submitted: true, active: true },
+      { key: 'Under Review', label: 'Under Review 外审中', badge: 'bg-teal text-white', cardCls: 'stage-review', step: 3, submitted: true, active: true },
+      { key: 'Required Reviews Completed', label: 'Reviews Completed', badge: 'bg-purple text-white', cardCls: 'stage-rrc', step: 4, submitted: true, active: true },
+      { key: 'Major Revision', label: 'Major Revision 大修', badge: 'bg-warning text-dark', cardCls: 'stage-rev', step: 5, submitted: true, active: true },
+      { key: 'Minor Revision', label: 'Minor Revision 小修', badge: 'bg-yellow-lt text-yellow fw-bold', cardCls: 'stage-rev', step: 5, submitted: true, active: true },
+      { key: 'Accepted', label: 'Accepted 已录用', badge: 'bg-success text-white', cardCls: 'stage-accepted', step: 6, submitted: true, active: false },
+      { key: 'Rejected / Transfer', label: '拒稿 / 准备转投', badge: 'bg-danger text-white', cardCls: 'stage-rejected', step: -1, submitted: false, active: false },
+    ];
+    const SUB_STEP_LABELS = ['准备', '已投稿', '编辑', '外审', '审毕', '返修', '录用'];
+
+    const DEFAULT_SUBMISSIONS = [
+      {
+        id: 'v1-raver3d',
+        code: 'V1',
+        title: 'RaVer3D',
+        venue: 'Elsevier ESWA（中科院1区 Top · 西电1类）',
+        ms_id: 'ESWA-D-26-54108',
+        stage: 'Submitted to Journal',
+        submitted_date: '2026-12-18',
+        last_update_date: '2026-12-18',
+        portal_name: 'ESWA EM 后台',
+        portal_url: 'https://www.editorialmanager.com/eswa/Default.aspx',
+        track_url: '',
+        rev_invited: '',
+        rev_accepted: '',
+        rev_completed: '',
+        note: '16p 匿名主稿 + 8p 匿名补充；分类 1.3 CVPR；进 Under Review 后把杨老师转来的 Elsevier Track 链接粘进来即可直看审稿人数。',
+        milestones: [
+          { date: '2026-12-18', stage: 'Submitted to Journal', note: '完成双匿名投稿，获得正式稿件号 ESWA-D-26-54108' },
+        ],
+      },
+      {
+        id: 'v2-keel',
+        code: 'V2',
+        title: 'Keel',
+        venue: 'ASOC / IEEE T-ITS（西电1类 · 求稳）',
+        ms_id: '',
+        stage: 'Manuscript Ready',
+        submitted_date: '',
+        last_update_date: '2026-12-17',
+        portal_name: 'ASOC / T-ITS 入口',
+        portal_url: 'https://www.editorialmanager.com/asoc/default.aspx',
+        track_url: '',
+        rev_invited: '',
+        rev_accepted: '',
+        rev_completed: '',
+        note: 'R38 终稿已封版；优先 ASOC（推荐表 #7 直接一类）或确认单车范围风险后首投 IEEE T-ITS。',
+        milestones: [
+          { date: '2026-12-17', stage: 'Manuscript Ready', note: 'R38 定稿收口，准备提交' },
+        ],
+      },
+      {
+        id: 'v3-sieve',
+        code: 'V3',
+        title: 'Sieve（V2X-PhysShield）',
+        venue: 'IEEE TMC（CCF A · 中科院1区 Top · 西电1类）',
+        ms_id: '',
+        stage: 'Manuscript Ready',
+        submitted_date: '',
+        last_update_date: '2026-12-16',
+        portal_name: 'IEEE TMC 入口',
+        portal_url: 'https://ieee.atyponrex.com/journal/tmc',
+        track_url: '',
+        rev_invited: '',
+        rev_accepted: '',
+        rev_completed: '',
+        note: 'R9 15p 定稿审阅中；备选 IEEE TIFS / Information Fusion。',
+        milestones: [
+          { date: '2026-12-16', stage: 'Manuscript Ready', note: 'R9 15页定稿与合红审阅版完成，准备首投 IEEE TMC' },
+        ],
+      },
+      {
+        id: 'v4-occshield',
+        code: 'V4',
+        title: 'OccShield',
+        venue: 'Information Fusion / ICCV 2027（CCF A · 西电1类）',
+        ms_id: '',
+        stage: 'In Preparation',
+        submitted_date: '',
+        last_update_date: '2026-12-17',
+        portal_name: 'IEEE Author Portal',
+        portal_url: 'https://authorportal.ieee.org/',
+        track_url: '',
+        rev_invited: '',
+        rev_accepted: '',
+        rev_completed: '',
+        note: 'OccShield v3.0 DAOcc 6,019f 18流均值 38.77 第 1 冻结；推进 OccFusion (4B) 与 K-Radar (4C) 补证后定投向。',
+        milestones: [
+          { date: '2026-12-17', stage: 'In Preparation', note: 'Entry V4-05 DAOcc 九强第 1 冻结，推进 4B/4C 实验' },
+        ],
+      },
+    ];
 
     const STATUS_OPTS = ['重点备选', '待评估', '排版准备中', '已投稿 Under Review', 'Major Revision', 'Minor Revision', '已录用', '远期储备', '已截止'];
     const PRIO_COLORS = { S: 'bg-red-lt', A: 'bg-azure-lt', B: 'bg-secondary-lt', C: 'bg-muted-lt' };
@@ -998,6 +1321,7 @@
       document.getElementById('cntJournal').textContent = jCount;
       document.getElementById('cntConf').textContent = cCount;
       document.getElementById('cntStar').textContent = venues.filter(v => v.starred || (v.user_status || '').includes('已投')).length;
+      updateSubmissionsBadge();
       const sb = document.getElementById('strategyCountBadge');
       if (sb) sb.textContent = `已同步 2026.12 · ${jCount}刊+${cCount}会`;
     }
@@ -1008,8 +1332,15 @@
         a.classList.remove('active');
         a.setAttribute('aria-selected', 'false');
       });
-      el.classList.add('active');
-      el.setAttribute('aria-selected', 'true');
+      if (el) {
+        el.classList.add('active');
+        el.setAttribute('aria-selected', 'true');
+      }
+      if (tab === 'submissions') {
+        if (location.hash !== '#submissions') history.replaceState(null, '', '#submissions');
+      } else if (location.hash === '#submissions') {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
       renderViews();
     }
 
@@ -1034,6 +1365,7 @@
       syncTagChipStates();
       renderViews();
     }
+    function setTag(tag) { toggleTag(tag); }
 
     function resetFilters() {
       CURRENT_TAB = 'all';
@@ -1078,31 +1410,48 @@
       return arr.map(p => `<span class="badge ${clsMap[p] || 'bg-secondary-lt'}" style="font-size:0.66rem;">${esc(p)}</span>`).join('');
     }
 
+    function getVenuePublisher(v) {
+      const hay = `${v.name || ''} ${v.full_name || ''} ${v.location || ''} ${v.template_note || ''} ${v.website || ''}`;
+      if (/\bIEEE\b/i.test(hay)) return 'pub_ieee';
+      if (/Elsevier|sciencedirect\.com|elsarticle/i.test(hay)) return 'pub_elsevier';
+      return 'pub_other';
+    }
+
     function getFilteredAndSorted() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const sortMode = document.getElementById('sortSelect').value || 'default';
       const probes = STATE.probes || {};
+      const paperTags = ['v1', 'v2', 'v3', 'v4'].filter(t => ACTIVE_TAGS.has(t));
       const pubTags = ['pub_ieee', 'pub_elsevier', 'pub_other'].filter(t => ACTIVE_TAGS.has(t));
       const casTags = ['q1', 'q2'].filter(t => ACTIVE_TAGS.has(t));
-      const ccfTags = ['ccfa', 'ccfb'].filter(t => ACTIVE_TAGS.has(t));
+      const ccfTags = ['ccfa', 'ccfb', 'ccfab'].filter(t => ACTIVE_TAGS.has(t));
 
       let list = (STATE.venues || []).filter(v => {
         if (CURRENT_TAB === 'journal' && v.kind !== 'journal') return false;
         if (CURRENT_TAB === 'conference' && v.kind !== 'conference') return false;
         if (CURRENT_TAB === 'starred' && !v.starred && !(v.user_status || '').includes('已投')) return false;
 
-        if (CURRENT_TAG === 'v1' && !(v.papers || []).includes('V1')) return false;
-        if (CURRENT_TAG === 'v2' && !(v.papers || []).includes('V2')) return false;
-        if (CURRENT_TAG === 'v3' && !(v.papers || []).includes('V3')) return false;
-        if (CURRENT_TAG === 'v4' && !(v.papers || []).includes('V4')) return false;
-        if (CURRENT_TAG === 'xd1' && v.xidian_class !== '1类') return false;
-        if (CURRENT_TAG === 'xdlock' && !v.xidian_locked_1) return false;
-        if (CURRENT_TAG === 'q1' && !(v.cas_tier || '').includes('1区')) return false;
-        if (CURRENT_TAG === 'ccfa' && !/\bCCF\s*A\b/i.test(v.ccf || '')) return false;
-        if (CURRENT_TAG === 'ccfb' && !/\bCCF\s*B\b/i.test(v.ccf || '')) return false;
-        if (CURRENT_TAG === 'ccfab' && !/\bCCF\s*[AB]\b/i.test(v.ccf || '')) return false;
-        if (CURRENT_TAG === 'fast' && !v.dec_fast_cny) return false;
-        if (CURRENT_TAG === 'eu' && !v.is_europe) return false;
+        if (paperTags.length > 0) {
+          const vp = (v.papers || []).map(x => String(x).toLowerCase());
+          if (!paperTags.some(pt => vp.includes(pt))) return false;
+        }
+        if (pubTags.length > 0 && !pubTags.includes(getVenuePublisher(v))) return false;
+        if (ACTIVE_TAGS.has('xd1') && v.xidian_class !== '1类') return false;
+        if (ACTIVE_TAGS.has('xdlock') && !v.xidian_locked_1) return false;
+        if (casTags.length > 0) {
+          const cas = v.cas_tier || '';
+          const matchCas = (casTags.includes('q1') && cas.includes('1区')) || (casTags.includes('q2') && cas.includes('2区'));
+          if (!matchCas) return false;
+        }
+        if (ccfTags.length > 0) {
+          const ccf = v.ccf || '';
+          const matchCcf = (ccfTags.includes('ccfa') && /\bCCF\s*A\b/i.test(ccf))
+            || (ccfTags.includes('ccfb') && /\bCCF\s*B\b/i.test(ccf))
+            || (ccfTags.includes('ccfab') && /\bCCF\s*[AB]\b/i.test(ccf));
+          if (!matchCcf) return false;
+        }
+        if (ACTIVE_TAGS.has('fast') && !v.dec_fast_cny) return false;
+        if (ACTIVE_TAGS.has('eu') && !v.is_europe) return false;
 
         if (q) {
           const hay = `${v.name} ${v.full_name} ${(v.papers || []).join(' ')} ${v.xidian_tier || ''} ${v.cas_tier} ${v.ccf} ${v.ccf_2026_note || ''} ${v.acceptance_rate || ''} ${v.acceptance_rate_detail || ''} ${v.intro || ''} ${v.issn || ''} ${v.location || ''} ${v.user_note || ''} ${v.strategy || ''}`.toLowerCase();
@@ -1162,10 +1511,31 @@
     }
 
     function renderViews() {
+      const isSubs = CURRENT_TAB === 'submissions';
+      const filterBar = document.getElementById('venueFilterBar');
+      const tableWrap = document.getElementById('venueTableWrap');
+      const cardsWrap = document.getElementById('venueCardsWrap');
+      const subsPane = document.getElementById('submissionsPane');
+      if (filterBar) filterBar.classList.toggle('d-none', isSubs);
+      if (tableWrap) {
+        tableWrap.classList.toggle('d-none', true);
+        tableWrap.classList.toggle('d-lg-block', !isSubs);
+      }
+      if (cardsWrap) {
+        cardsWrap.classList.toggle('d-none', isSubs);
+        cardsWrap.classList.toggle('d-lg-none', !isSubs);
+      }
+      if (subsPane) subsPane.classList.toggle('d-none', !isSubs);
+
+      if (isSubs) {
+        renderSubmissions();
+        return;
+      }
+
       const list = getFilteredAndSorted();
       const total = (STATE.venues || []).length;
       const hasFilter = CURRENT_TAB !== 'all' || ACTIVE_TAGS.size > 0 || (document.getElementById('searchInput').value || '').trim() !== '' || document.getElementById('sortSelect').value !== 'default';
-      const activeDesc = ACTIVE_TAGS.size > 0 ? ` · 已选多选：${[...ACTIVE_TAGS].map(t => TAG_LABELS[t] || t).join(' + ')}` : ' · 支持多选组合（如 西电1类 + Elsevier / IEEE）';
+      const activeDesc = ACTIVE_TAGS.size > 0 ? ` · 已选多选：${[...ACTIVE_TAGS].map(t => TAG_LABELS[t] || t).join(' + ')}` : ' · 支持多选组合（如 V1 + 西电1类 + Elsevier）';
       document.getElementById('resultCountText').textContent = `当前显示 ${list.length} / ${total} 个目标${activeDesc}`;
       document.getElementById('btnClearFilters').classList.toggle('d-none', !hasFilter);
 
@@ -1637,8 +2007,355 @@
       a.click();
     }
 
+    /* ===== My Submissions (4-Paper Tracker) ===== */
+    function todayISO() {
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      return bj.toISOString().slice(0, 10);
+    }
+
+    function calcElapsedDays(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) return null;
+      const start = new Date(dateStr.slice(0, 10) + 'T00:00:00+08:00');
+      const now = new Date(todayISO() + 'T00:00:00+08:00');
+      const diff = Math.floor((now.getTime() - start.getTime()) / 86400000);
+      return diff >= 0 ? diff : 0;
+    }
+
+    function getStageMeta(stageKey) {
+      return SUB_STAGES.find(s => s.key === stageKey) || SUB_STAGES[0];
+    }
+
+    function loadSubmissions() {
+      try {
+        const raw = localStorage.getItem(LS_SUBS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+      return JSON.parse(JSON.stringify(DEFAULT_SUBMISSIONS));
+    }
+
+    function saveSubmissions(list) {
+      localStorage.setItem(LS_SUBS_KEY, JSON.stringify(list));
+      updateSubmissionsBadge();
+    }
+
+    function updateSubmissionsBadge() {
+      const list = loadSubmissions();
+      const subCnt = list.filter(item => getStageMeta(item.stage).submitted).length;
+      const el = document.getElementById('cntSubs');
+      if (el) el.textContent = `${subCnt}/${list.length}`;
+    }
+
+    function copyMsId(msId) {
+      if (!msId) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msId).then(() => showToast(`已复制稿件编号：${msId}`, 'success')).catch(() => showToast(`稿件编号：${msId}`, 'info'));
+      } else {
+        showToast(`稿件编号：${msId}`, 'info');
+      }
+    }
+
+    function renderSubmissions() {
+      const list = loadSubmissions();
+      const grid = document.getElementById('submissionsGrid');
+      const subCount = list.filter(x => getStageMeta(x.stage).submitted).length;
+      const activeCount = list.filter(x => getStageMeta(x.stage).active).length;
+      const waitList = list
+        .filter(x => getStageMeta(x.stage).active && x.submitted_date)
+        .map(x => ({ code: x.code, title: x.title, days: calcElapsedDays(x.submitted_date) }))
+        .filter(x => x.days !== null)
+        .sort((a, b) => b.days - a.days);
+
+      const s1 = document.getElementById('subSummarySubmitted');
+      const s2 = document.getElementById('subSummaryActive');
+      const s3 = document.getElementById('subSummaryLongest');
+      if (s1) s1.textContent = `已投 ${subCount} / ${list.length} 篇`;
+      if (s2) s2.textContent = `审稿/编辑中 ${activeCount} 篇`;
+      if (s3) {
+        s3.textContent = waitList.length > 0
+          ? `当前审稿追踪：${waitList[0].code} ${waitList[0].title} 已投 ${waitList[0].days} 天 · 仅存浏览器本地，支持 JSON 导出跨端同步`
+          : '自动计算已投天数与距上次更新天数 · 仅存浏览器本地，支持 JSON 导出跨端同步';
+      }
+
+      grid.innerHTML = list.map(item => {
+        const meta = getStageMeta(item.stage);
+        const subDays = calcElapsedDays(item.submitted_date);
+        const updDays = calcElapsedDays(item.last_update_date);
+        const updWarn = meta.active && updDays !== null && updDays >= 21;
+
+        const subDaysHtml = subDays !== null
+          ? `<div class="fw-bold mono-num fs-4">${subDays} <span class="fs-6 fw-normal text-secondary">天</span></div><div class="text-secondary" style="font-size:0.68rem;">投于 ${esc(item.submitted_date)}</div>`
+          : `<div class="fw-bold text-secondary fs-5">待投稿</div><div class="text-secondary" style="font-size:0.68rem;">未设置投稿日</div>`;
+
+        const updDaysHtml = updDays !== null
+          ? `<div class="fw-bold mono-num fs-4 ${updWarn ? 'text-warning' : ''}">${updDays} <span class="fs-6 fw-normal text-secondary">天</span></div><div class="text-secondary" style="font-size:0.68rem;">${esc(item.last_update_date)}${updWarn ? ' · 建议关注' : ''}</div>`
+          : `<div class="fw-bold text-secondary fs-5">--</div><div class="text-secondary" style="font-size:0.68rem;">暂无记录</div>`;
+
+        const hasRev = [item.rev_invited, item.rev_accepted, item.rev_completed].some(v => v !== '' && v !== null && v !== undefined);
+        const revHtml = hasRev
+          ? `<div class="fw-bold mono-num" style="font-size:0.86rem;">邀${esc(item.rev_invited || 0)} · 接${esc(item.rev_accepted || 0)} · 回${esc(item.rev_completed || 0)}</div><div class="text-secondary" style="font-size:0.68rem;">审稿人进度</div>`
+          : `<div class="fw-semibold ${item.track_url ? 'text-success' : 'text-secondary'}" style="font-size:0.82rem;">${item.track_url ? '已绑 Track' : '待绑 Track'}</div><div class="text-secondary" style="font-size:0.68rem;">${item.track_url ? '下方一键直查' : '送审后可粘贴'}</div>`;
+
+        const stepperHtml = SUB_STEP_LABELS.map((lbl, idx) => {
+          let cls = '';
+          if (meta.step === -1) cls = idx === 1 ? 'rejected' : '';
+          else if (idx < meta.step) cls = 'done';
+          else if (idx === meta.step) cls = 'current';
+          return `<div class="sub-step ${cls}"><div class="sub-step-bar"></div><div class="sub-step-lbl">${lbl}</div></div>`;
+        }).join('');
+
+        const msList = Array.isArray(item.milestones) ? item.milestones.slice(-4).reverse() : [];
+        const tlHtml = msList.length > 0
+          ? `<div class="sub-timeline mt-2">${msList.map(m => `
+              <div class="sub-tl-item">
+                <span class="mono-num text-secondary me-1">${esc(m.date)}</span>
+                <span class="badge bg-secondary-lt me-1" style="font-size:0.66rem;">${esc(m.stage)}</span>
+                <span>${esc(m.note || '')}</span>
+              </div>`).join('')}</div>`
+          : '<div class="text-secondary small mt-2">暂无里程碑记录</div>';
+
+        const quickStageOpts = SUB_STAGES.map(s => `<option value="${esc(s.key)}" ${s.key === item.stage ? 'selected' : ''}>${esc(s.label)}</option>`).join('');
+
+        const trackBtn = item.track_url
+          ? `<a href="${esc(item.track_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-success touch-btn"><i class="ti ti-activity-heartbeat me-1"></i>官方 Track 追踪</a>`
+          : `<button type="button" class="btn btn-sm btn-outline-teal touch-btn" onclick="openSubModal('${esc(item.id)}', true)"><i class="ti ti-link-plus me-1"></i>绑定 Track 链接</button>`;
+
+        return `
+          <div class="col-12 col-lg-6">
+            <article class="sub-card ${meta.cardCls} p-3 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                  <div class="min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                      <span class="badge bg-dark-lt fw-bold">${esc(item.code || 'Paper')}</span>
+                      <h3 class="h4 mb-0 fw-bold">${esc(item.title)}</h3>
+                      ${item.ms_id ? `<span class="badge bg-azure-lt mono-num sub-id-pill" title="点击复制稿件编号" onclick="copyMsId('${esc(item.ms_id)}')"><i class="ti ti-copy me-1"></i>${esc(item.ms_id)}</span>` : ''}
+                    </div>
+                    <div class="text-secondary small">${esc(item.venue)}</div>
+                  </div>
+                  <span class="badge ${meta.badge} flex-shrink-0 py-1 px-2">${esc(meta.label)}</span>
+                </div>
+
+                <div class="sub-metric-row my-2">
+                  <div>
+                    <div class="text-secondary" style="font-size:0.68rem;">已投稿天数</div>
+                    ${subDaysHtml}
+                  </div>
+                  <div>
+                    <div class="text-secondary" style="font-size:0.68rem;">距上次状态变动</div>
+                    ${updDaysHtml}
+                  </div>
+                  <div>
+                    <div class="text-secondary" style="font-size:0.68rem;">外审 / Track</div>
+                    ${revHtml}
+                  </div>
+                </div>
+
+                <div class="sub-stepper my-2" aria-label="投稿进度条">${stepperHtml}</div>
+
+                ${item.note ? `<div class="small text-secondary mt-2"><i class="ti ti-note me-1 text-muted"></i>${esc(item.note)}</div>` : ''}
+                ${tlHtml}
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 mt-3 border-top">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  ${item.portal_url ? `<a href="${esc(item.portal_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary touch-btn"><i class="ti ti-external-link me-1"></i>${esc(item.portal_name || '官方后台')}</a>` : ''}
+                  ${trackBtn}
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <select aria-label="快速切换阶段" class="form-select form-select-sm" style="width:auto; max-width:148px;" onchange="quickSubStage('${esc(item.id)}', this.value)">${quickStageOpts}</select>
+                  <button type="button" class="btn btn-sm btn-primary touch-btn" onclick="openSubModal('${esc(item.id)}')">
+                    <i class="ti ti-edit me-1"></i>更新
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickSubStage(id, newStage) {
+      const list = loadSubmissions();
+      const item = list.find(x => x.id === id);
+      if (!item || item.stage === newStage) return;
+      const today = todayISO();
+      item.stage = newStage;
+      item.last_update_date = today;
+      if (getStageMeta(newStage).submitted && !item.submitted_date) {
+        item.submitted_date = today;
+      }
+      item.milestones = Array.isArray(item.milestones) ? item.milestones : [];
+      item.milestones.push({ date: today, stage: newStage, note: `状态快速更新为 ${getStageMeta(newStage).label}` });
+      saveSubmissions(list);
+      renderSubmissions();
+      showToast(`已更新「${item.code} ${item.title}」为 ${getStageMeta(newStage).label}`, 'success');
+    }
+
+    function openSubModal(id, focusTrack = false) {
+      EDITING_SUB_ID = id;
+      const sel = document.getElementById('sStage');
+      if (sel.options.length === 0) {
+        sel.innerHTML = SUB_STAGES.map(s => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join('');
+      }
+      const list = loadSubmissions();
+      const item = id ? list.find(x => x.id === id) : null;
+      document.getElementById('subModalTitle').textContent = item ? `更新投稿进度 · ${item.code} ${item.title}` : '新增追踪论文';
+      document.getElementById('sCode').value = item ? (item.code || '') : `V${list.length + 1}`;
+      document.getElementById('sTitle').value = item ? (item.title || '') : '';
+      document.getElementById('sStage').value = item ? (item.stage || 'In Preparation') : 'Submitted to Journal';
+      document.getElementById('sVenue').value = item ? (item.venue || '') : '';
+      document.getElementById('sMsId').value = item ? (item.ms_id || '') : '';
+      document.getElementById('sSubDate').value = item ? (item.submitted_date || '') : todayISO();
+      document.getElementById('sUpdDate').value = todayISO();
+      document.getElementById('sPortalName').value = item ? (item.portal_name || '') : '投稿系统后台';
+      document.getElementById('sPortalUrl').value = item ? (item.portal_url || '') : '';
+      document.getElementById('sTrackUrl').value = item ? (item.track_url || '') : '';
+      document.getElementById('sRevInv').value = item && item.rev_invited !== '' ? item.rev_invited : '';
+      document.getElementById('sRevAcc').value = item && item.rev_accepted !== '' ? item.rev_accepted : '';
+      document.getElementById('sRevDone').value = item && item.rev_completed !== '' ? item.rev_completed : '';
+      document.getElementById('sNote').value = item ? (item.note || '') : '';
+      document.getElementById('sAppendMs').checked = !focusTrack;
+      document.getElementById('sMsNote').value = '';
+      document.getElementById('sDeleteBtn').classList.toggle('d-none', !item);
+
+      const msBox = document.getElementById('sMilestonesBox');
+      if (item && Array.isArray(item.milestones) && item.milestones.length > 0) {
+        msBox.innerHTML = `
+          <div class="small fw-semibold mb-1">历史里程碑（点击右侧可删）</div>
+          <div class="d-flex flex-column gap-1">
+            ${item.milestones.map((m, idx) => `
+              <div class="d-flex align-items-center justify-content-between gap-2 border rounded px-2 py-1 small">
+                <div class="text-truncate"><span class="mono-num text-secondary me-1">${esc(m.date)}</span><span class="badge bg-secondary-lt me-1">${esc(m.stage)}</span>${esc(m.note || '')}</div>
+                <button type="button" class="btn btn-link text-danger btn-sm p-0 flex-shrink-0" onclick="deleteSubMilestone('${esc(item.id)}', ${idx})">删</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        msBox.innerHTML = '';
+      }
+
+      const modalEl = document.getElementById('subModal');
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      if (focusTrack) {
+        setTimeout(() => document.getElementById('sTrackUrl').focus(), 260);
+      }
+    }
+
+    function deleteSubMilestone(id, idx) {
+      const list = loadSubmissions();
+      const item = list.find(x => x.id === id);
+      if (!item || !Array.isArray(item.milestones)) return;
+      item.milestones.splice(idx, 1);
+      saveSubmissions(list);
+      openSubModal(id);
+      renderSubmissions();
+    }
+
+    function saveSubModal() {
+      const title = document.getElementById('sTitle').value.trim();
+      const venue = document.getElementById('sVenue').value.trim();
+      if (!title || !venue) {
+        alert('请填写论文简称与投稿期刊/会议！');
+        return;
+      }
+      const list = loadSubmissions();
+      const stage = document.getElementById('sStage').value;
+      const updDate = document.getElementById('sUpdDate').value || todayISO();
+      const payload = {
+        id: EDITING_SUB_ID || ('sub-' + Date.now()),
+        code: document.getElementById('sCode').value.trim() || 'Paper',
+        title,
+        venue,
+        ms_id: document.getElementById('sMsId').value.trim(),
+        stage,
+        submitted_date: document.getElementById('sSubDate').value || '',
+        last_update_date: updDate,
+        portal_name: document.getElementById('sPortalName').value.trim() || '官方后台',
+        portal_url: document.getElementById('sPortalUrl').value.trim(),
+        track_url: document.getElementById('sTrackUrl').value.trim(),
+        rev_invited: document.getElementById('sRevInv').value.trim(),
+        rev_accepted: document.getElementById('sRevAcc').value.trim(),
+        rev_completed: document.getElementById('sRevDone').value.trim(),
+        note: document.getElementById('sNote').value.trim(),
+      };
+
+      const appendMs = document.getElementById('sAppendMs').checked;
+      const msNote = document.getElementById('sMsNote').value.trim();
+      const idx = EDITING_SUB_ID ? list.findIndex(x => x.id === EDITING_SUB_ID) : -1;
+      if (idx >= 0) {
+        const prev = list[idx];
+        const ms = Array.isArray(prev.milestones) ? [...prev.milestones] : [];
+        if (appendMs && (msNote || prev.stage !== stage)) {
+          ms.push({ date: updDate, stage, note: msNote || `状态更新为 ${getStageMeta(stage).label}` });
+        }
+        payload.milestones = ms;
+        list[idx] = payload;
+      } else {
+        payload.milestones = [{ date: updDate, stage, note: msNote || `创建追踪 · ${getStageMeta(stage).label}` }];
+        list.push(payload);
+      }
+
+      saveSubmissions(list);
+      renderSubmissions();
+      bootstrap.Modal.getInstance(document.getElementById('subModal')).hide();
+      showToast(`已保存「${payload.code} ${payload.title}」最新进度！`, 'success');
+    }
+
+    function deleteSubModal() {
+      if (!EDITING_SUB_ID) return;
+      if (!confirm('确认从追踪面板删除这篇论文？')) return;
+      const list = loadSubmissions().filter(x => x.id !== EDITING_SUB_ID);
+      saveSubmissions(list);
+      renderSubmissions();
+      bootstrap.Modal.getInstance(document.getElementById('subModal')).hide();
+      showToast('已删除该条投稿追踪', 'info');
+    }
+
+    function exportSubsBackup() {
+      const data = { exported_at: new Date().toISOString(), submissions: loadSubmissions() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `my_submissions_${todayISO()}.json`;
+      a.click();
+      showToast('已导出 4 篇论文投稿进度 JSON，可在手机/另一台电脑导入同步', 'success');
+    }
+
+    function importSubsBackup(inp) {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          const arr = Array.isArray(obj) ? obj : (Array.isArray(obj.submissions) ? obj.submissions : null);
+          if (!arr || arr.length === 0) throw new Error('invalid');
+          saveSubmissions(arr);
+          renderSubmissions();
+          showToast(`已导入 ${arr.length} 篇论文的投稿进度！`, 'success');
+        } catch {
+          alert('JSON 格式不正确，请选择导出的投稿进度备份文件');
+        }
+      };
+      reader.readAsText(file);
+      inp.value = '';
+    }
+
+    function resetSubmissions() {
+      if (!confirm('确认重置为仓库默认的 4 篇论文初始进度？（你本地手动新增的记录将被清空）')) return;
+      localStorage.removeItem(LS_SUBS_KEY);
+      updateSubmissionsBadge();
+      renderSubmissions();
+      showToast('已恢复默认 4 篇论文进度', 'info');
+    }
+
     function exportUserBackup() {
-      const blob = new Blob([JSON.stringify(getOverrides(), null, 2)], { type: 'application/json' });
+      const bundle = Object.assign({}, getOverrides(), { submissions: loadSubmissions() });
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `venue_radar_backup_${new Date().toISOString().slice(0,10)}.json`;
@@ -1652,6 +2369,9 @@
       reader.onload = () => {
         try {
           const obj = JSON.parse(reader.result);
+          if (Array.isArray(obj.submissions) && obj.submissions.length > 0) {
+            saveSubmissions(obj.submissions);
+          }
           setOverrides(obj);
           STATE.venues = applyOverridesToVenues(BASE_VENUES);
           updateKPIs();
@@ -1671,6 +2391,11 @@
     }
 
     window.addEventListener('resize', () => updateKPIs(), { passive: true });
+    updateSubmissionsBadge();
+    if (location.hash === '#submissions') {
+      const subTabBtn = document.querySelector('#mainTabs [data-tab="submissions"]');
+      if (subTabBtn) setTab('submissions', subTabBtn);
+    }
     fetchState();
     setInterval(updateKPIs, 30000);
   </script>
