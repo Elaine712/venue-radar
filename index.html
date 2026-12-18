@@ -501,7 +501,7 @@
                     <button type="button" class="filter-chip" data-tag="eu" aria-pressed="false" onclick="setTag('eu', this)">欧洲 A/B</button>
                   </div>
                 </div>
-                <div class="col-12 col-lg-5">
+                <div class="col-12 col-lg-4">
                   <div class="d-flex gap-2">
                     <div class="input-icon flex-grow-1">
                       <span class="input-icon-addon"><i class="ti ti-search"></i></span>
@@ -760,8 +760,21 @@
     let STATE = { meta: {}, venues: [], probes: {}, last_full_refresh: null };
     let BASE_VENUES = [];
     let CURRENT_TAB = 'all';
-    let CURRENT_TAG = 'all';
+    const ACTIVE_TAGS = new Set();
     let MODAL_VID = null;
+    const TAG_LABELS = {
+      pub_ieee: 'IEEE',
+      pub_elsevier: 'Elsevier',
+      pub_other: 'Springer/Wiley/其他',
+      xd1: '西电1类',
+      xdlock: '推荐表锁死1类',
+      q1: '中科院1区',
+      q2: '中科院2区',
+      ccfa: 'CCF A',
+      ccfb: 'CCF B',
+      fast: '12月投·快审',
+      eu: '欧洲A/B',
+    };
 
     const STATUS_OPTS = ['重点备选', '待评估', '排版准备中', '已投稿 Under Review', 'Major Revision', 'Minor Revision', '已录用', '远期储备', '已截止'];
     const PRIO_COLORS = { S: 'bg-red-lt', A: 'bg-azure-lt', B: 'bg-secondary-lt', C: 'bg-muted-lt' };
@@ -980,9 +993,13 @@
       document.getElementById('kpiLastSync').textContent = rawTs ? `巡检 ${shortTs}` : '点击刷新同步';
 
       document.getElementById('cntAll').textContent = total;
-      document.getElementById('cntJournal').textContent = venues.filter(v => v.kind === 'journal').length;
-      document.getElementById('cntConf').textContent = venues.filter(v => v.kind === 'conference').length;
+      const jCount = venues.filter(v => v.kind === 'journal').length;
+      const cCount = venues.filter(v => v.kind === 'conference').length;
+      document.getElementById('cntJournal').textContent = jCount;
+      document.getElementById('cntConf').textContent = cCount;
       document.getElementById('cntStar').textContent = venues.filter(v => v.starred || (v.user_status || '').includes('已投')).length;
+      const sb = document.getElementById('strategyCountBadge');
+      if (sb) sb.textContent = `已同步 2026.12 · ${jCount}刊+${cCount}会`;
     }
 
     function setTab(tab, el) {
@@ -996,30 +1013,38 @@
       renderViews();
     }
 
-    function setTag(tag, el) {
-      CURRENT_TAG = tag;
-      document.querySelectorAll('.filter-chip').forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
+    function syncTagChipStates() {
+      const isEmpty = ACTIVE_TAGS.size === 0;
+      document.querySelectorAll('#filterStrip .filter-chip').forEach(b => {
+        const t = b.getAttribute('data-tag');
+        const active = t === 'all' ? isEmpty : ACTIVE_TAGS.has(t);
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      el.classList.add('active');
-      el.setAttribute('aria-pressed', 'true');
+    }
+
+    function toggleTag(tag) {
+      if (tag === 'all') {
+        ACTIVE_TAGS.clear();
+      } else if (ACTIVE_TAGS.has(tag)) {
+        ACTIVE_TAGS.delete(tag);
+      } else {
+        ACTIVE_TAGS.add(tag);
+      }
+      syncTagChipStates();
       renderViews();
     }
 
     function resetFilters() {
       CURRENT_TAB = 'all';
-      CURRENT_TAG = 'all';
+      ACTIVE_TAGS.clear();
       document.getElementById('searchInput').value = '';
       document.getElementById('sortSelect').value = 'default';
       document.querySelectorAll('#mainTabs .nav-link').forEach((a, i) => {
         a.classList.toggle('active', i === 0);
         a.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
       });
-      document.querySelectorAll('.filter-chip').forEach((b, i) => {
-        b.classList.toggle('active', i === 0);
-        b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-      });
+      syncTagChipStates();
       renderViews();
     }
 
@@ -1057,6 +1082,9 @@
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const sortMode = document.getElementById('sortSelect').value || 'default';
       const probes = STATE.probes || {};
+      const pubTags = ['pub_ieee', 'pub_elsevier', 'pub_other'].filter(t => ACTIVE_TAGS.has(t));
+      const casTags = ['q1', 'q2'].filter(t => ACTIVE_TAGS.has(t));
+      const ccfTags = ['ccfa', 'ccfb'].filter(t => ACTIVE_TAGS.has(t));
 
       let list = (STATE.venues || []).filter(v => {
         if (CURRENT_TAB === 'journal' && v.kind !== 'journal') return false;
@@ -1136,8 +1164,9 @@
     function renderViews() {
       const list = getFilteredAndSorted();
       const total = (STATE.venues || []).length;
-      const hasFilter = CURRENT_TAB !== 'all' || CURRENT_TAG !== 'all' || (document.getElementById('searchInput').value || '').trim() !== '' || document.getElementById('sortSelect').value !== 'default';
-      document.getElementById('resultCountText').textContent = `当前显示 ${list.length} / ${total} 个目标`;
+      const hasFilter = CURRENT_TAB !== 'all' || ACTIVE_TAGS.size > 0 || (document.getElementById('searchInput').value || '').trim() !== '' || document.getElementById('sortSelect').value !== 'default';
+      const activeDesc = ACTIVE_TAGS.size > 0 ? ` · 已选多选：${[...ACTIVE_TAGS].map(t => TAG_LABELS[t] || t).join(' + ')}` : ' · 支持多选组合（如 西电1类 + Elsevier / IEEE）';
+      document.getElementById('resultCountText').textContent = `当前显示 ${list.length} / ${total} 个目标${activeDesc}`;
       document.getElementById('btnClearFilters').classList.toggle('d-none', !hasFilter);
 
       renderDesktopTable(list);
